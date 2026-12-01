@@ -9,22 +9,11 @@ import { sanitizeUser } from './_helpers.js';
 // Update self profile (any authenticated role)
 // -----------------------------------------------------------------------------
 // Only touches User table fields the validator allows: firstName, lastName,
-// phone, avatarUrl. Anything else is ignored.
+// avatarUrl. Phone changes require a dedicated OTP-verified flow.
 //
 // Returns the same sanitized shape as /auth/me so the frontend can drop this
 // straight into its user state.
 export const updateProfile = async ({ userId, data }) => {
-  // Phone uniqueness pre-check — Prisma will still throw P2002 on race, but
-  // pre-checking gives a friendlier error code + message.
-  if (data.phone) {
-    const taken = await userRepo.isPhoneTakenByAnother({ userId, phone: data.phone });
-    if (taken) {
-      throw ApiError.conflict('This phone number is already in use by another account.', {
-        code: 'PHONE_ALREADY_TAKEN',
-      });
-    }
-  }
-
   const updated = await userRepo.updateUserProfile(userId, data);
 
   // Vendors get the {kycStatus, nextStep} block like login/me so the frontend

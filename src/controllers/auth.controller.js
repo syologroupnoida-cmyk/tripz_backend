@@ -13,8 +13,11 @@ import {
 } from '../utils/cookies.js';
 
 export const register = asyncHandler(async (req, res) => {
-  const { firstName, lastName, email, phone, password, role, vendorType } = req.body;
-  const args = { firstName, lastName, email, phone, password };
+  const {
+    firstName, lastName, email, phone, password, role, vendorType,
+    phoneVerificationToken,
+  } = req.body;
+  const args = { firstName, lastName, email, phone, password, phoneVerificationToken };
 
   const result =
     role === 'VENDOR'
@@ -27,7 +30,6 @@ export const register = asyncHandler(async (req, res) => {
     data: result,
   });
 });
-
 export const login = asyncHandler(async (req, res) => {
   const { email, password } = req.body;
   const result = await authService.loginUser({ email, password });

@@ -78,6 +78,16 @@ const envSchema = z
       .nonnegative()
       .default(60),
 
+    // ---- MSG91 phone verification (OTP Widget) ----
+    // Widget ID/token are used by the frontend Widget SDK. The auth key stays
+    // server-only and validates the one-time access token returned by MSG91.
+    MSG91_WIDGET_ID: z.string().min(1).optional(),
+    MSG91_WIDGET_TOKEN: z.string().min(1).optional(),
+    MSG91_AUTH_KEY: z.string().min(8).optional(),
+    MSG91_OTP_MODE: z.enum(["widget"]).default("widget"),
+    MSG91_BASE_URL: z.string().url().default("https://api.msg91.com"),
+    MSG91_TIMEOUT_MS: z.coerce.number().int().positive().default(10_000),
+
     // ---- Google OAuth ----
     GOOGLE_CLIENT_ID: z
       .string({ required_error: "GOOGLE_CLIENT_ID is required" })

@@ -10,12 +10,15 @@ const PUBLIC_USER_SELECT = {
   role: true,
   isActive: true,
   emailVerifiedAt: true,
+  phoneVerifiedAt: true,
   avatarUrl: true,
   authProvider: true,
   createdAt: true,
 };
 
-export const createCustomer = async ({ firstName, lastName, email, phone, password }) => {
+export const createCustomer = async ({
+  firstName, lastName, email, phone, password, phoneVerifiedAt = null,
+}) => {
   return createUserWithGeneratedId('CLIENT', ({ id }) =>
     prisma.user.create({
       data: {
@@ -24,6 +27,7 @@ export const createCustomer = async ({ firstName, lastName, email, phone, passwo
         lastName,
         email,
         phone,
+        phoneVerifiedAt,
         password,
         role: 'CLIENT',
         authProvider: 'LOCAL',
@@ -40,6 +44,7 @@ export const createAgent = async ({
   email,
   phone,
   password,
+  phoneVerifiedAt = null,
   vendorType = 'TRAVEL_AGENT', // Default keeps existing signup flow working.
 }) => {
   return createUserWithGeneratedId('VENDOR', ({ id }) =>
@@ -50,6 +55,7 @@ export const createAgent = async ({
         lastName,
         email,
         phone,
+        phoneVerifiedAt,
         password,
         role: 'VENDOR',
         authProvider: 'LOCAL',
@@ -165,8 +171,11 @@ export const userExistsByEmail = async (email) => {
 };
 
 export const userExistsByPhone = async (phone) => {
-  const found = await prisma.user.findUnique({
-    where: { phone },
+  const digits = String(phone).replace(/\D/g, '');
+  const national = digits.length === 12 && digits.startsWith('91') ? digits.slice(2) : digits;
+  const variants = national.length === 10 ? [national, `91${national}`] : [digits];
+  const found = await prisma.user.findFirst({
+    where: { phone: { in: [...new Set(variants)] } },
     select: { id: true },
   });
   return Boolean(found);
@@ -217,14 +226,6 @@ export const findUserByIdWithPassword = async (id) => {
 
 // Cheap "is this phone taken by SOMEONE ELSE" check for uniqueness enforcement.
 // Returns true if a different user owns this phone.
-export const isPhoneTakenByAnother = async ({ userId, phone }) => {
-  const owner = await prisma.user.findUnique({
-    where: { phone },
-    select: { id: true },
-  });
-  return Boolean(owner && owner.id !== userId);
-};
-
 /**
  * Attach a Google identity to an existing user account. Promotes LOCAL → HYBRID
  * (so the user keeps password login) and confirms email verification — Google's

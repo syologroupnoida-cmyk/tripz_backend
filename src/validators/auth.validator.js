@@ -41,6 +41,11 @@ export const registerSchema = z
     lastName: nameField,
     email: emailField,
     phone: phoneField,
+    phoneVerificationToken: z
+      .string({ required_error: 'Phone verification is required' })
+      .trim()
+      .min(20, 'Phone verification token is invalid')
+      .max(5000, 'Phone verification token is invalid'),
     password: passwordSchema,
     role: z.enum(['CLIENT', 'VENDOR'], {
       errorMap: () => ({ message: 'Role must be either "CLIENT" or "VENDOR"' }),
@@ -155,7 +160,6 @@ export const updateProfileSchema = z
   .object({
     firstName: nameField.optional(),
     lastName:  nameField.optional(),
-    phone:     phoneField.optional(),
     avatarUrl: z
       .string()
       .trim()

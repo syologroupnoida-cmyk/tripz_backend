@@ -75,10 +75,10 @@
               "schema": { "$ref": "#/components/schemas/RegisterRequest" },
               "examples": {
                 "Client": {
-                  "value": { "firstName": "Mohit", "lastName": "Kumar", "email": "mohit@example.com", "phone": "9878987678", "password": "Lambha!2A", "role": "CLIENT" }
+                  "value": { "firstName": "Mohit", "lastName": "Kumar", "email": "mohit@example.com", "phone": "9878987678", "phoneVerificationToken": "MSG91_ONE_TIME_ACCESS_TOKEN", "password": "Lambha!2A", "role": "CLIENT" }
                 },
                 "Vendor": {
-                  "value": { "firstName": "Rohit", "lastName": "Kumar", "email": "rohit@example.com", "phone": "9878987679", "password": "Lambha@12A", "role": "VENDOR" }
+                  "value": { "firstName": "Rohit", "lastName": "Kumar", "email": "rohit@example.com", "phone": "9878987679", "phoneVerificationToken": "MSG91_ONE_TIME_ACCESS_TOKEN", "password": "Lambha@12A", "role": "VENDOR", "vendorType": "TRAVEL_AGENT" }
                 }
               }
             }
@@ -1659,6 +1659,7 @@
           "role":            { "$ref": "#/components/schemas/UserRole" },
           "isActive":        { "type": "boolean" },
           "emailVerifiedAt": { "type": "string", "format": "date-time", "nullable": true },
+          "phoneVerifiedAt": { "type": "string", "format": "date-time", "nullable": true },
           "avatarUrl":       { "type": "string", "nullable": true },
           "authProvider":    { "$ref": "#/components/schemas/AuthProvider" },
           "createdAt":       { "type": "string", "format": "date-time" }
@@ -1686,12 +1687,13 @@
       },
       "RegisterRequest": {
         "type": "object",
-        "required": ["firstName", "lastName", "email", "phone", "password", "role"],
+        "required": ["firstName", "lastName", "email", "phone", "phoneVerificationToken", "password", "role"],
         "properties": {
           "firstName": { "type": "string", "minLength": 2, "maxLength": 40 },
           "lastName":  { "type": "string", "minLength": 2, "maxLength": 40 },
           "email":     { "type": "string", "format": "email" },
           "phone":     { "type": "string", "pattern": "^\\d{10,15}$" },
+          "phoneVerificationToken": { "type": "string", "minLength": 20, "description": "One-time access token returned by MSG91 after successful OTP verification" },
           "password":  { "type": "string", "minLength": 8, "maxLength": 72 },
           "role":      { "type": "string", "enum": ["CLIENT", "VENDOR"] }
         }

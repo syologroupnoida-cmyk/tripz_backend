@@ -169,6 +169,12 @@
       "value": "",
       "type": "default",
       "enabled": true
+    },
+    {
+      "key": "msg91AccessToken",
+      "value": "",
+      "type": "secret",
+      "enabled": true
     }
   ],
   "_postman_variable_scope": "environment",

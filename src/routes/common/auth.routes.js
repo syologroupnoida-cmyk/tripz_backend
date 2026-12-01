@@ -54,7 +54,7 @@ router.post(
 
 router.get('/me', authenticateUser, authController.me);
 
-// PATCH /auth/me — update self profile (firstName, lastName, phone, avatarUrl)
+// PATCH /auth/me — update self profile (firstName, lastName, avatarUrl)
 router.patch(
   '/me',
   authenticateUser,

@@ -77,6 +77,7 @@ export const sanitizeUser = (user, { vendorProfile } = {}) => {
     role: user.role,
     isActive: user.isActive,
     emailVerifiedAt: user.emailVerifiedAt ?? null,
+    phoneVerifiedAt: user.phoneVerifiedAt ?? null,
     avatarUrl: user.avatarUrl ?? null,
     authProvider: user.authProvider ?? 'LOCAL',
     createdAt: user.createdAt,
