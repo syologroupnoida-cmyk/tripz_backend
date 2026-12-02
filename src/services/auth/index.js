@@ -11,6 +11,10 @@ export { loginUser } from './login.service.js';
 export { loginWithGoogle } from './googleLogin.service.js';
 export { verifyEmailWithOtp, resendVerificationOtp } from './emailVerification.service.js';
 export {
+  sendPreRegistrationEmailOtp,
+  verifyPreRegistrationEmailOtp,
+} from './preRegistrationEmail.service.js';
+export {
   requestPasswordReset,
   verifyPasswordResetOtp,
   resetPassword,

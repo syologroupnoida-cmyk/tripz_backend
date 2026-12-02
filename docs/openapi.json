@@ -63,6 +63,23 @@
         }
       }
     },
+    "/api/v1/auth/registration/email/send-otp": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Send pre-registration email OTP",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["email"], "properties": { "email": { "type": "string", "format": "email" }, "firstName": { "type": "string" } } } } } },
+        "responses": { "200": { "description": "OTP sent" }, "409": { "description": "Email already registered" }, "429": { "description": "Rate limited" } }
+      }
+    },
+    "/api/v1/auth/registration/email/verify-otp": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Verify pre-registration email OTP",
+        "description": "Returns emailVerificationToken for /auth/register.",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["email", "otp"], "properties": { "email": { "type": "string", "format": "email" }, "otp": { "type": "string", "pattern": "^\\d{4,10}$" } } } } } },
+        "responses": { "200": { "description": "Email verified" }, "401": { "description": "Invalid or expired OTP" }, "429": { "description": "Rate limited" } }
+      }
+    },
     "/api/v1/auth/register": {
       "post": {
         "tags": ["Auth"],
@@ -75,10 +92,10 @@
               "schema": { "$ref": "#/components/schemas/RegisterRequest" },
               "examples": {
                 "Client": {
-                  "value": { "firstName": "Mohit", "lastName": "Kumar", "email": "mohit@example.com", "phone": "9878987678", "phoneVerificationToken": "MSG91_ONE_TIME_ACCESS_TOKEN", "password": "Lambha!2A", "role": "CLIENT" }
+                  "value": { "firstName": "Mohit", "lastName": "Kumar", "email": "mohit@example.com", "emailVerificationToken": "EMAIL_VERIFICATION_TOKEN", "phone": "9878987678", "phoneVerificationToken": "MSG91_ONE_TIME_ACCESS_TOKEN", "password": "Lambha!2A", "role": "CLIENT" }
                 },
                 "Vendor": {
-                  "value": { "firstName": "Rohit", "lastName": "Kumar", "email": "rohit@example.com", "phone": "9878987679", "phoneVerificationToken": "MSG91_ONE_TIME_ACCESS_TOKEN", "password": "Lambha@12A", "role": "VENDOR", "vendorType": "TRAVEL_AGENT" }
+                  "value": { "firstName": "Rohit", "lastName": "Kumar", "email": "rohit@example.com", "emailVerificationToken": "EMAIL_VERIFICATION_TOKEN", "phone": "9878987679", "phoneVerificationToken": "MSG91_ONE_TIME_ACCESS_TOKEN", "password": "Lambha@12A", "role": "VENDOR", "vendorType": "TRAVEL_AGENT" }
                 }
               }
             }
@@ -1687,11 +1704,12 @@
       },
       "RegisterRequest": {
         "type": "object",
-        "required": ["firstName", "lastName", "email", "phone", "phoneVerificationToken", "password", "role"],
+        "required": ["firstName", "lastName", "email", "emailVerificationToken", "phone", "phoneVerificationToken", "password", "role"],
         "properties": {
           "firstName": { "type": "string", "minLength": 2, "maxLength": 40 },
           "lastName":  { "type": "string", "minLength": 2, "maxLength": 40 },
           "email":     { "type": "string", "format": "email" },
+          "emailVerificationToken": { "type": "string", "minLength": 20, "description": "Token returned after pre-registration email OTP verification" },
           "phone":     { "type": "string", "pattern": "^\\d{10,15}$" },
           "phoneVerificationToken": { "type": "string", "minLength": 20, "description": "One-time access token returned by MSG91 after successful OTP verification" },
           "password":  { "type": "string", "minLength": 8, "maxLength": 72 },

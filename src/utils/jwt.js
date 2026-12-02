@@ -80,3 +80,26 @@ export const verifyPasswordResetToken = (token) => {
   }
   return payload;
 };
+
+const REGISTRATION_EMAIL_TOKEN_PURPOSE = 'REGISTRATION_EMAIL_VERIFICATION';
+
+export const signRegistrationEmailToken = (email) => jwt.sign(
+  { sub: email, purpose: REGISTRATION_EMAIL_TOKEN_PURPOSE },
+  env.JWT_RESET_SECRET,
+  {
+    expiresIn: `${env.OTP_TTL_MINUTES}m`,
+    issuer: 'tripz-api',
+    audience: 'tripz-registration',
+  },
+);
+
+export const verifyRegistrationEmailToken = (token) => {
+  const payload = jwt.verify(token, env.JWT_RESET_SECRET, {
+    issuer: 'tripz-api',
+    audience: 'tripz-registration',
+  });
+  if (payload.purpose !== REGISTRATION_EMAIL_TOKEN_PURPOSE) {
+    throw new jwt.JsonWebTokenError('Token purpose mismatch');
+  }
+  return payload;
+};

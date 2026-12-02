@@ -1396,6 +1396,29 @@
       "description": "Endpoints that do NOT require an access token. Use these to register, log in, and reset passwords.",
       "item": [
         {
+          "name": "Registration - Send Email OTP",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{testVendorEmail}}\",\n  \"firstName\": \"Rahul\"\n}" },
+            "url": { "raw": "{{baseUrl}}/auth/registration/email/send-otp", "host": ["{{baseUrl}}"], "path": ["auth", "registration", "email", "send-otp"] },
+            "description": "Send an email OTP before registration."
+          }
+        },
+        {
+          "name": "Registration - Verify Email OTP",
+          "event": [{ "listen": "test", "script": { "exec": ["const res = pm.response.json();", "if (res?.data?.emailVerificationToken) pm.environment.set('emailVerificationToken', res.data.emailVerificationToken);"], "type": "text/javascript" } }],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{testVendorEmail}}\",\n  \"otp\": \"{{testOtp}}\"\n}" },
+            "url": { "raw": "{{baseUrl}}/auth/registration/email/verify-otp", "host": ["{{baseUrl}}"], "path": ["auth", "registration", "email", "verify-otp"] },
+            "description": "Verify the OTP and save emailVerificationToken for Register."
+          }
+        },
+        {
           "name": "Register",
           "event": [
             {
@@ -1419,7 +1442,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"firstName\": \"Rahul\",\n  \"lastName\": \"Sharma\",\n  \"email\": \"{{testVendorEmail}}\",\n  \"phone\": \"{{testPhone}}\",\n  \"phoneVerificationToken\": \"{{msg91AccessToken}}\",\n  \"password\": \"{{testVendorPassword}}\",\n  \"role\": \"VENDOR\",\n  \"vendorType\": \"TRAVEL_AGENT\"\n}"
+              "raw": "{\n  \"firstName\": \"Rahul\",\n  \"lastName\": \"Sharma\",\n  \"email\": \"{{testVendorEmail}}\",\n  \"emailVerificationToken\": \"{{emailVerificationToken}}\",\n  \"phone\": \"{{testPhone}}\",\n  \"phoneVerificationToken\": \"{{msg91AccessToken}}\",\n  \"password\": \"{{testVendorPassword}}\",\n  \"role\": \"VENDOR\",\n  \"vendorType\": \"TRAVEL_AGENT\"\n}"
             },
             "url": { "raw": "{{baseUrl}}/auth/register", "host": ["{{baseUrl}}"], "path": ["auth", "register"] },
             "description": "Self-signup for CLIENT or VENDOR. Before calling this endpoint, the frontend verifies `phone` through the MSG91 Widget and sends MSG91's one-time token as `phoneVerificationToken`. The backend validates it directly with MSG91 and requires the verified number to match `phone`. The account is created with `phoneVerifiedAt` set, then the existing email-verification OTP is sent.\n\n**Errors:** `PHONE_VERIFICATION_MISMATCH`, `MSG91_TOKEN_INVALID`, or 409 when email/phone already belongs to another account."

@@ -15,9 +15,28 @@ import {
   googleLoginSchema,
   updateProfileSchema,
   changePasswordSchema,
+  sendRegistrationEmailOtpSchema,
+  verifyRegistrationEmailOtpSchema,
 } from '../../validators/auth.validator.js';
+import {
+  registrationEmailSendRateLimit,
+  registrationEmailVerifyRateLimit,
+} from '../../middlewares/rateLimit.middleware.js';
 
 const router = Router();
+
+router.post(
+  '/registration/email/send-otp',
+  registrationEmailSendRateLimit,
+  validateRequest(sendRegistrationEmailOtpSchema),
+  authController.sendRegistrationEmailOtp,
+);
+router.post(
+  '/registration/email/verify-otp',
+  registrationEmailVerifyRateLimit,
+  validateRequest(verifyRegistrationEmailOtpSchema),
+  authController.verifyRegistrationEmailOtp,
+);
 
 router.post('/register', validateRequest(registerSchema), authController.register);
 router.post('/login', validateRequest(loginSchema), authController.login);

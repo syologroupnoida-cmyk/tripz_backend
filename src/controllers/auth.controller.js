@@ -15,9 +15,12 @@ import {
 export const register = asyncHandler(async (req, res) => {
   const {
     firstName, lastName, email, phone, password, role, vendorType,
-    phoneVerificationToken,
+    phoneVerificationToken, emailVerificationToken,
   } = req.body;
-  const args = { firstName, lastName, email, phone, password, phoneVerificationToken };
+  const args = {
+    firstName, lastName, email, phone, password,
+    phoneVerificationToken, emailVerificationToken,
+  };
 
   const result =
     role === 'VENDOR'
@@ -26,7 +29,25 @@ export const register = asyncHandler(async (req, res) => {
 
   return sendSuccess(res, {
     statusCode: 201,
-    message: 'Account registered. Please verify your email to continue.',
+    message: 'Account registered successfully.',
+    data: result,
+  });
+});
+
+export const sendRegistrationEmailOtp = asyncHandler(async (req, res) => {
+  const result = await authService.sendPreRegistrationEmailOtp(req.body);
+  return sendSuccess(res, {
+    statusCode: 200,
+    message: 'Verification code sent to your email.',
+    data: result,
+  });
+});
+
+export const verifyRegistrationEmailOtp = asyncHandler(async (req, res) => {
+  const result = await authService.verifyPreRegistrationEmailOtp(req.body);
+  return sendSuccess(res, {
+    statusCode: 200,
+    message: 'Email verified for registration.',
     data: result,
   });
 });

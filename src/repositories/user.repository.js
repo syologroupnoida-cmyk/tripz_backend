@@ -17,7 +17,8 @@ const PUBLIC_USER_SELECT = {
 };
 
 export const createCustomer = async ({
-  firstName, lastName, email, phone, password, phoneVerifiedAt = null,
+  firstName, lastName, email, phone, password,
+  emailVerifiedAt = null, phoneVerifiedAt = null,
 }) => {
   return createUserWithGeneratedId('CLIENT', ({ id }) =>
     prisma.user.create({
@@ -27,6 +28,7 @@ export const createCustomer = async ({
         lastName,
         email,
         phone,
+        emailVerifiedAt,
         phoneVerifiedAt,
         password,
         role: 'CLIENT',
@@ -44,6 +46,7 @@ export const createAgent = async ({
   email,
   phone,
   password,
+  emailVerifiedAt = null,
   phoneVerifiedAt = null,
   vendorType = 'TRAVEL_AGENT', // Default keeps existing signup flow working.
 }) => {
@@ -55,6 +58,7 @@ export const createAgent = async ({
         lastName,
         email,
         phone,
+        emailVerifiedAt,
         phoneVerifiedAt,
         password,
         role: 'VENDOR',

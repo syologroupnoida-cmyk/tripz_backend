@@ -175,6 +175,12 @@
       "value": "",
       "type": "secret",
       "enabled": true
+    },
+    {
+      "key": "emailVerificationToken",
+      "value": "",
+      "type": "secret",
+      "enabled": true
     }
   ],
   "_postman_variable_scope": "environment",

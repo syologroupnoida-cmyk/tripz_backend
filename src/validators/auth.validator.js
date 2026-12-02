@@ -40,6 +40,11 @@ export const registerSchema = z
     firstName: nameField,
     lastName: nameField,
     email: emailField,
+    emailVerificationToken: z
+      .string({ required_error: 'Email verification is required' })
+      .trim()
+      .min(20, 'Email verification token is invalid')
+      .max(5000, 'Email verification token is invalid'),
     phone: phoneField,
     phoneVerificationToken: z
       .string({ required_error: 'Phone verification is required' })
@@ -97,6 +102,15 @@ export const verifyEmailSchema = z
       .max(10, 'OTP is too long'),
   })
   .strict();
+
+export const sendRegistrationEmailOtpSchema = z
+  .object({
+    email: emailField,
+    firstName: nameField.optional(),
+  })
+  .strict();
+
+export const verifyRegistrationEmailOtpSchema = verifyEmailSchema;
 
 export const resendOtpSchema = z
   .object({

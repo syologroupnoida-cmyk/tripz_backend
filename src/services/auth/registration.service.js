@@ -4,9 +4,9 @@ import * as leadRepo from '../../repositories/lead.repository.js';
 import {
   sanitizeUser,
   assertEmailAndPhoneAvailable,
-  issueAndSendVerificationOtp,
 } from './_helpers.js';
 import { normalizeIndianMobile, verifyMsg91AccessToken } from './msg91Phone.service.js';
+import { assertRegistrationEmailToken } from './preRegistrationEmail.service.js';
 import { ApiError } from '../../utils/ApiError.js';
 
 const verifyRegistrationPhone = async ({ phone, phoneVerificationToken }) => {
@@ -22,10 +22,12 @@ const verifyRegistrationPhone = async ({ phone, phoneVerificationToken }) => {
 };
 
 export const registerCustomer = async ({
-  firstName, lastName, email, phone, password, phoneVerificationToken,
+  firstName, lastName, email, phone, password,
+  phoneVerificationToken, emailVerificationToken,
 }) => {
   const normalizedPhone = normalizeIndianMobile(phone);
   await assertEmailAndPhoneAvailable({ email, phone: normalizedPhone });
+  assertRegistrationEmailToken({ email, token: emailVerificationToken });
   const passwordHash = await hashPassword(password);
   const verifiedPhone = await verifyRegistrationPhone({ phone, phoneVerificationToken });
 
@@ -35,6 +37,7 @@ export const registerCustomer = async ({
     email,
     phone: verifiedPhone,
     password: passwordHash,
+    emailVerifiedAt: new Date(),
     phoneVerifiedAt: new Date(),
   });
 
@@ -45,13 +48,10 @@ export const registerCustomer = async ({
     email,
   });
 
-  const otp = await issueAndSendVerificationOtp(user);
-
   return {
     user: sanitizeUser(user),
-    emailVerificationRequired: true,
+    emailVerificationRequired: false,
     claimedLeadsCount,
-    otp,
   };
 };
 
@@ -62,10 +62,12 @@ export const registerAgent = async ({
   phone,
   password,
   phoneVerificationToken,
+  emailVerificationToken,
   vendorType = 'TRAVEL_AGENT',
 }) => {
   const normalizedPhone = normalizeIndianMobile(phone);
   await assertEmailAndPhoneAvailable({ email, phone: normalizedPhone });
+  assertRegistrationEmailToken({ email, token: emailVerificationToken });
   const passwordHash = await hashPassword(password);
   const verifiedPhone = await verifyRegistrationPhone({ phone, phoneVerificationToken });
 
@@ -75,11 +77,10 @@ export const registerAgent = async ({
     email,
     phone: verifiedPhone,
     password: passwordHash,
+    emailVerifiedAt: new Date(),
     phoneVerifiedAt: new Date(),
     vendorType,
   });
-
-  const otp = await issueAndSendVerificationOtp(user);
 
   // sanitizeUser needs the vendorProfile fields (vendorType + kycStatus) to
   // include them in the response — pass them here since we just created it.
@@ -87,7 +88,6 @@ export const registerAgent = async ({
     user: sanitizeUser(user, {
       vendorProfile: { vendorType, kycStatus: 'PENDING' },
     }),
-    emailVerificationRequired: true,
-    otp,
+    emailVerificationRequired: false,
   };
 };

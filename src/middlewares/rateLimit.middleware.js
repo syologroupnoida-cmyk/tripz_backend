@@ -82,3 +82,26 @@ export const submitLeadRateLimit = createRateLimit({
     'Too many inquiries from this email in the last hour. Please try again later.',
   code: 'LEAD_RATE_LIMIT',
 });
+
+const registrationEmailKey = (prefix) => (req) => {
+  const email = req.body?.email;
+  return typeof email === 'string' && email.trim()
+    ? `${prefix}:${email.trim().toLowerCase()}:${req.ip}`
+    : `${prefix}:ip:${req.ip}`;
+};
+
+export const registrationEmailSendRateLimit = createRateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 5,
+  getKey: registrationEmailKey('registration-email-send'),
+  message: 'Too many email verification requests. Please try again later.',
+  code: 'REGISTRATION_EMAIL_SEND_RATE_LIMIT',
+});
+
+export const registrationEmailVerifyRateLimit = createRateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  getKey: registrationEmailKey('registration-email-verify'),
+  message: 'Too many email verification attempts. Please try again later.',
+  code: 'REGISTRATION_EMAIL_VERIFY_RATE_LIMIT',
+});
