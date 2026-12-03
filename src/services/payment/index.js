@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { isDeepStrictEqual } from 'node:util';
 import prisma from '../../config/db.js';
 import { ApiError } from '../../utils/ApiError.js';
 import * as paymentRepo from '../../repositories/payment.repository.js';
@@ -22,7 +23,23 @@ export const createOrder = async ({ userId, purpose, referenceId, amountInPaise,
   }
 
   const reusable = await paymentRepo.findReusablePayment({ userId, purpose, referenceId });
-  if (reusable?.providerOrderId) return paymentResponse(reusable);
+  if (reusable?.providerOrderId) {
+    const hasCurrentPurchaseSnapshot =
+      reusable.amountInPaise === amountInPaise &&
+      isDeepStrictEqual(reusable.metadata ?? {}, metadata);
+
+    if (hasCurrentPurchaseSnapshot) return paymentResponse(reusable);
+
+    // Plan and credit-package rows are editable. Do not reuse a Razorpay
+    // order created before an admin changed its price or included benefits.
+    // Cancelling the local payment also prevents a stale provider order from
+    // being verified and fulfilled if the vendor still has it open.
+    await paymentRepo.updatePayment(reusable.id, {
+      status: 'CANCELLED',
+      failureCode: 'PURCHASE_SNAPSHOT_CHANGED',
+      failureMessage: 'Price or purchase details changed before checkout was completed.',
+    });
+  }
 
   const payment = await paymentRepo.createPayment({
     userId, purpose, referenceId, amountInPaise, currency: 'INR',
