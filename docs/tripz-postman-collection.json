@@ -1291,6 +1291,45 @@
       ]
     },
     {
+      "name": "Vendor - Package Bookings",
+      "description": "TRAVEL_AGENT vendor dashboard. Returns only bookings for packages owned by the authenticated vendor. A NEW_PACKAGE_BOOKING_RECEIVED notification is created after successful payment capture.",
+      "item": [
+        {
+          "name": "List bookings for my packages",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/vendor/package-bookings?page=0&size=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["vendor", "package-bookings"],
+              "query": [
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "20" },
+                { "key": "status", "value": "CONFIRMED", "disabled": true },
+                { "key": "paymentStatus", "value": "PAID", "disabled": true },
+                { "key": "packageId", "value": "{{packageId}}", "disabled": true },
+                { "key": "search", "value": "PKG-", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get package booking detail as vendor",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/vendor/package-bookings/{{packageBookingId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["vendor", "package-bookings", "{{packageBookingId}}"]
+            },
+            "description": "Returns 404 unless the booking belongs to one of the authenticated vendor's packages."
+          }
+        }
+      ]
+    },
+    {
       "name": "Vendor â€” Property Bookings (owner dashboard)",
       "description": "Property owner's booking management. Only vendors with `vendorType = PROPERTY_OWNER`.\n\nOwners see all bookings across their properties. Can mark check-in/check-out/no-show. Cannot cancel guest bookings (guests do that themselves).",
       "item": [
@@ -1356,6 +1395,46 @@
             },
             "url": { "raw": "{{baseUrl}}/vendor/property-bookings/{{bookingId}}/no-show", "host": ["{{baseUrl}}"], "path": ["vendor", "property-bookings", "{{bookingId}}", "no-show"] },
             "description": "CONFIRMED â†’ NO_SHOW. Guest didn't arrive. Owner marks this after check-in date passes.\n\nInventory was already consumed for those dates â€” this is just a record. Payout implications handled offline via admin call.\n\n**Errors:**\n- 409 `INVALID_TRANSITION` â€” only CONFIRMED bookings can be marked no-show"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin - Package Bookings",
+      "description": "Platform-wide package booking oversight for ADMIN and SUPER_ADMIN. Every active administrator receives NEW_PACKAGE_BOOKING after successful payment capture.",
+      "item": [
+        {
+          "name": "List all package bookings",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/package-bookings?page=0&size=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "package-bookings"],
+              "query": [
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "20" },
+                { "key": "status", "value": "CONFIRMED", "disabled": true },
+                { "key": "paymentStatus", "value": "PAID", "disabled": true },
+                { "key": "vendorUserId", "value": "{{vendorId}}", "disabled": true },
+                { "key": "customerUserId", "value": "{{clientId}}", "disabled": true },
+                { "key": "packageId", "value": "{{packageId}}", "disabled": true },
+                { "key": "search", "value": "rahul@example.com", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get package booking detail as admin",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/package-bookings/{{packageBookingId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "package-bookings", "{{packageBookingId}}"]
+            }
           }
         }
       ]
@@ -2141,7 +2220,7 @@
               "host": ["{{baseUrl}}"],
               "path": ["marketplace", "leads", "{{leadId}}", "unlock"]
             },
-            "description": "Atomic transaction:\n1. Verifies lead is ACTIVE\n2. CAS-reserves an unlock slot\n3. CAS-debits the wallet\n4. Writes a DEBIT_LEAD_UNLOCK ledger row\n5. Creates LeadAssignment\n6. Marks lead EXHAUSTED if last slot consumed\n\n**Errors:**\n- 402 `INSUFFICIENT_CREDITS`\n- 409 `ALREADY_UNLOCKED` / `LEAD_EXHAUSTED` / `LEAD_NOT_ACTIVE`\n\nAuto-saves `assignmentId` to env."
+            "description": "Atomic transaction:\n1. Verifies lead is ACTIVE\n2. CAS-reserves an unlock slot\n3. CAS-debits the wallet\n4. Writes a DEBIT_LEAD_UNLOCK ledger row\n5. Creates LeadAssignment\n6. Marks lead EXHAUSTED if last slot consumed\n7. For a global marketplace lead, sends GLOBAL_LEAD_PURCHASED to every active Admin/Super Admin after commit\n\nDirect/package inquiry unlocks do not create the admin purchase notification.\n\n**Errors:**\n- 402 `INSUFFICIENT_CREDITS`\n- 409 `ALREADY_UNLOCKED` / `LEAD_EXHAUSTED` / `LEAD_NOT_ACTIVE`\n\nAuto-saves `assignmentId` to env."
           }
         }
       ]

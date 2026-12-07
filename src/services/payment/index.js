@@ -209,6 +209,61 @@ const fulfillCapturedPayment = async ({ paymentId, providerPaymentId }) => {
       entityId: result.referenceId,
       eventKey: `package-booking-confirmed:${result.referenceId}`,
     });
+
+    // Notify the package owner and every active platform administrator. This
+    // runs after capture, so abandoned PENDING_PAYMENT checkouts stay silent.
+    try {
+      const [booking, administrators] = await Promise.all([
+        prisma.packageBooking.findUnique({
+          where: { id: result.referenceId },
+          select: {
+            id: true,
+            bookingNumber: true,
+            travellerFirstName: true,
+            travellerLastName: true,
+            packageTitleSnapshot: true,
+            totalAmountInPaise: true,
+            package: { select: { vendorUserId: true } },
+          },
+        }),
+        prisma.user.findMany({
+          where: { role: { in: ['ADMIN', 'SUPER_ADMIN'] }, isActive: true },
+          select: { id: true },
+        }),
+      ]);
+
+      if (booking?.package.vendorUserId) {
+        createNotificationQuietly({
+          userId: booking.package.vendorUserId,
+          category: 'BOOKING',
+          type: 'NEW_PACKAGE_BOOKING_RECEIVED',
+          title: 'New package booking received',
+          message: `${booking.travellerFirstName} ${booking.travellerLastName} booked ${booking.packageTitleSnapshot}.`,
+          actionUrl: `/vendor/package-bookings/${booking.id}`,
+          entityType: 'PACKAGE_BOOKING',
+          entityId: booking.id,
+          metadata: { bookingNumber: booking.bookingNumber, totalAmountInPaise: booking.totalAmountInPaise },
+          eventKey: `package-booking-confirmed:${booking.id}:vendor`,
+        });
+      }
+
+      for (const administrator of administrators) {
+        createNotificationQuietly({
+          userId: administrator.id,
+          category: 'BOOKING',
+          type: 'NEW_PACKAGE_BOOKING',
+          title: 'New package booking',
+          message: `${booking?.packageTitleSnapshot ?? 'A package'} was booked and paid successfully.`,
+          actionUrl: `/admin/package-bookings/${result.referenceId}`,
+          entityType: 'PACKAGE_BOOKING',
+          entityId: result.referenceId,
+          metadata: booking ? { bookingNumber: booking.bookingNumber, totalAmountInPaise: booking.totalAmountInPaise } : undefined,
+          eventKey: `package-booking-confirmed:${result.referenceId}:admin:${administrator.id}`,
+        });
+      }
+    } catch (error) {
+      console.error('[notification] package booking recipient lookup failed:', error?.message ?? error);
+    }
   }
   return result;
 };

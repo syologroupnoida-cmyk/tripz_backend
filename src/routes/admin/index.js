@@ -8,6 +8,7 @@ import subscriptionsRoutes from './subscriptions.routes.js';
 import packagesRoutes from './packages.routes.js';
 import propertiesRoutes from './properties.routes.js';
 import propertyBookingsRoutes from './propertyBookings.routes.js';
+import packageBookingsRoutes from './packageBookings.routes.js';
 import dashboardRoutes from './dashboard.routes.js';
 import offersRoutes from './offers.routes.js';
 import blogsRoutes from './blogs.routes.js';
@@ -30,5 +31,6 @@ router.use('/subscriptions', subscriptionsRoutes);
 router.use('/packages', packagesRoutes);
 router.use('/properties', propertiesRoutes);
 router.use('/property-bookings', propertyBookingsRoutes);
+router.use('/package-bookings', packageBookingsRoutes);
 
 export default router;

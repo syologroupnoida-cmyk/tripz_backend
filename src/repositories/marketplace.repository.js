@@ -160,6 +160,7 @@ export const unlockLeadAtomically = async ({ leadId, vendorUserId }) => {
     return {
       assignment,
       walletBalanceAfter: walletAfter.balanceCredits,
+      isGlobalLead: !lead.targetVendorId,
     };
   });
 };

@@ -13,6 +13,7 @@ import packagesRoutes from './packages.routes.js';
 import travelGuideRoutes from './travelGuide.routes.js';
 import propertiesRoutes from './properties.routes.js';
 import propertyBookingsRoutes from './propertyBookings.routes.js';
+import packageBookingsRoutes from './packageBookings.routes.js';
 import creditPackagesRoutes from './creditPackages.routes.js';
 
 const router = Router();
@@ -30,6 +31,7 @@ router.use('/credit-packages', creditPackagesRoutes);
 // TRAVEL_AGENT-only features — packages + travel guides. Property owners get
 // a clear 403 with { code: 'VENDOR_TYPE_MISMATCH' } if they try to access.
 router.use('/packages', requireVendorType('TRAVEL_AGENT'), packagesRoutes);
+router.use('/package-bookings', requireVendorType('TRAVEL_AGENT'), packageBookingsRoutes);
 router.use('/travel-guide', requireVendorType('TRAVEL_AGENT'), travelGuideRoutes);
 
 // PROPERTY_OWNER-only features — property listings + rooms + bookings dashboard.

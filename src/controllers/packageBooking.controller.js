@@ -38,3 +38,29 @@ export const cancelMyBooking = asyncHandler(async (req, res) => {
   });
   return sendSuccess(res, { message: result.message, data: result.booking });
 });
+
+export const listVendorBookings = asyncHandler(async (req, res) => {
+  const data = await bookingService.listVendorPackageBookings({
+    vendorUserId: req.user.id,
+    ...req.query,
+  });
+  return sendSuccess(res, { message: 'Package bookings retrieved.', data });
+});
+
+export const getVendorBooking = asyncHandler(async (req, res) => {
+  const data = await bookingService.getVendorPackageBooking({
+    vendorUserId: req.user.id,
+    bookingId: req.params.id,
+  });
+  return sendSuccess(res, { message: 'Package booking retrieved.', data });
+});
+
+export const listAdminBookings = asyncHandler(async (req, res) => {
+  const data = await bookingService.listAdminPackageBookings(req.query);
+  return sendSuccess(res, { message: 'Package bookings retrieved.', data });
+});
+
+export const getAdminBooking = asyncHandler(async (req, res) => {
+  const data = await bookingService.getAdminPackageBooking(req.params.id);
+  return sendSuccess(res, { message: 'Package booking retrieved.', data });
+});

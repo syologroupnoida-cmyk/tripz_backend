@@ -119,3 +119,19 @@ export const cancelMyPackageBooking = async ({ customerUserId, bookingId, reason
   });
   return { booking, message: 'Package booking cancelled.' };
 };
+
+export const listVendorPackageBookings = (query) => bookingRepo.listVendorPackageBookings(query);
+
+export const getVendorPackageBooking = async ({ vendorUserId, bookingId }) => {
+  const booking = await bookingRepo.getVendorPackageBooking({ id: bookingId, vendorUserId });
+  if (!booking) throw ApiError.notFound('Package booking not found.');
+  return booking;
+};
+
+export const listAdminPackageBookings = (query) => bookingRepo.listAdminPackageBookings(query);
+
+export const getAdminPackageBooking = async (bookingId) => {
+  const booking = await bookingRepo.getAdminPackageBooking(bookingId);
+  if (!booking) throw ApiError.notFound('Package booking not found.');
+  return booking;
+};

@@ -48,3 +48,33 @@ export const listMyPackageBookingsQuerySchema = z.object({
 export const cancelPackageBookingSchema = z.object({
   reason: z.string().trim().min(3).max(500).optional(),
 }).strict();
+
+const packageBookingStatuses = ['PENDING_PAYMENT', 'CONFIRMED', 'CANCELLED'];
+const paymentStatuses = ['PENDING', 'PAID', 'REFUNDED', 'PARTIALLY_REFUNDED', 'FAILED'];
+
+const bookingManagementQueryFields = {
+  status: z.enum(packageBookingStatuses).optional(),
+  paymentStatus: z.enum(paymentStatuses).optional(),
+  packageId: z.string().uuid().optional(),
+  search: z.string().trim().max(150).optional(),
+  page: z.coerce.number().int().min(0).default(0),
+  size: z.coerce.number().int().min(1).max(100).default(20),
+};
+
+export const listVendorPackageBookingsQuerySchema = z.object({
+  ...bookingManagementQueryFields,
+}).strict().transform(({ page, size, ...query }) => ({
+  ...query,
+  take: size,
+  skip: page * size,
+}));
+
+export const listAdminPackageBookingsQuerySchema = z.object({
+  ...bookingManagementQueryFields,
+  vendorUserId: z.string().trim().max(100).optional(),
+  customerUserId: z.string().trim().max(100).optional(),
+}).strict().transform(({ page, size, ...query }) => ({
+  ...query,
+  take: size,
+  skip: page * size,
+}));
