@@ -172,6 +172,7 @@ enum BookingStatus {
 
 enum PaymentPurpose {
   PROPERTY_BOOKING
+  PACKAGE_BOOKING
   VENDOR_SUBSCRIPTION
   WALLET_TOP_UP
 }

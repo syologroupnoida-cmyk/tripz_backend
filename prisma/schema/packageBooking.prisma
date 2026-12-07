@@ -1,0 +1,55 @@
+model PackageBooking {
+  id             String @id @default(uuid())
+  bookingNumber  String @unique
+  customerUserId String
+  packageId      String
+
+  // Traveller/contact snapshot
+  travellerFirstName String
+  travellerLastName  String
+  travellerEmail     String
+  travellerPhone     String
+  adults             Int
+  children           Int      @default(0)
+  rooms              Int      @default(1)
+  travelStartDate    DateTime @db.Date
+  travelEndDate      DateTime @db.Date
+
+  // Billing snapshot
+  billingAddress String
+  billingCity    String
+  billingState   String
+  billingCountry String
+  billingPinCode String
+
+  // Package snapshot (preserves booking history after package edits)
+  packageTitleSnapshot       String
+  packageDestinationSnapshot String?
+  packageImageUrlSnapshot    String?
+
+  // Server-calculated pricing
+  packageChargeInPaise  Int
+  taxAmountInPaise      Int
+  convenienceFeeInPaise Int
+  discountAmountInPaise Int    @default(0)
+  totalAmountInPaise    Int
+  currency              String @default("INR")
+
+  status             BookingStatus @default(PENDING_PAYMENT)
+  paymentStatus      PaymentStatus @default(PENDING)
+  paymentExpiresAt   DateTime?
+  specialRequests    String?       @db.Text
+  cancelledAt        DateTime?
+  cancellationReason String?       @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  customer User    @relation(fields: [customerUserId], references: [id], onDelete: Restrict)
+  package  Package @relation(fields: [packageId], references: [id], onDelete: Restrict)
+
+  @@index([customerUserId, createdAt])
+  @@index([packageId, createdAt])
+  @@index([status])
+  @@map("package_bookings")
+}

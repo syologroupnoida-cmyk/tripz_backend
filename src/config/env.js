@@ -144,6 +144,8 @@ const envSchema = z
     RAZORPAY_WEBHOOK_SECRET: z.string().min(8).optional(),
     RAZORPAY_BASE_URL: z.string().url().default("https://api.razorpay.com/v1"),
     PAYMENT_HOLD_MINUTES: z.coerce.number().int().min(5).max(60).default(15),
+    PACKAGE_TAX_PERCENT: z.coerce.number().min(0).max(100).default(15),
+    PACKAGE_CONVENIENCE_FEE_IN_PAISE: z.coerce.number().int().min(0).default(20_000),
 
     // ---- Background jobs ----
     // How often stale ACTIVE vendor subscriptions are persisted as EXPIRED.

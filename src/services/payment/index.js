@@ -96,6 +96,18 @@ const fulfillCapturedPayment = async ({ paymentId, providerPaymentId }) => {
       });
       if (changed.count !== 1) throw new ApiError(409, 'Booking is no longer awaiting payment.');
       confirmedBookingId = payment.referenceId;
+    } else if (payment.purpose === 'PACKAGE_BOOKING') {
+      const changed = await tx.packageBooking.updateMany({
+        where: {
+          id: payment.referenceId,
+          customerUserId: payment.userId,
+          status: 'PENDING_PAYMENT',
+        },
+        data: { status: 'CONFIRMED', paymentStatus: 'PAID', paymentExpiresAt: null },
+      });
+      if (changed.count !== 1) {
+        throw new ApiError(409, 'Package booking is no longer awaiting payment.');
+      }
     } else if (payment.purpose === 'VENDOR_SUBSCRIPTION') {
       const meta = payment.metadata ?? {};
       const plan = await tx.subscriptionPlan.findFirst({
@@ -185,6 +197,19 @@ const fulfillCapturedPayment = async ({ paymentId, providerPaymentId }) => {
     entityId: result.id,
     eventKey: `payment-captured:${result.id}`,
   });
+  if (result.purpose === 'PACKAGE_BOOKING') {
+    createNotificationQuietly({
+      userId: result.userId,
+      category: 'BOOKING',
+      type: 'PACKAGE_BOOKING_CONFIRMED',
+      title: 'Package booking confirmed',
+      message: 'Your package booking has been confirmed.',
+      actionUrl: `/client/package-bookings/${result.referenceId}`,
+      entityType: 'PACKAGE_BOOKING',
+      entityId: result.referenceId,
+      eventKey: `package-booking-confirmed:${result.referenceId}`,
+    });
+  }
   return result;
 };
 
@@ -270,6 +295,10 @@ export const processWebhook = async ({ rawBody, signature, eventId }) => {
               data: { refundedInPaise, status: fullyRefunded ? 'REFUNDED' : 'PARTIALLY_REFUNDED' },
             }),
             ...(payment.purpose === 'PROPERTY_BOOKING' ? [prisma.propertyBooking.update({
+              where: { id: payment.referenceId },
+              data: { paymentStatus: fullyRefunded ? 'REFUNDED' : 'PARTIALLY_REFUNDED' },
+            })] : []),
+            ...(payment.purpose === 'PACKAGE_BOOKING' ? [prisma.packageBooking.update({
               where: { id: payment.referenceId },
               data: { paymentStatus: fullyRefunded ? 'REFUNDED' : 'PARTIALLY_REFUNDED' },
             })] : []),

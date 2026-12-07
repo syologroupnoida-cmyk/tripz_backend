@@ -86,6 +86,7 @@ model Package {
 
   vendor       VendorProfile?       @relation(fields: [vendorUserId], references: [userId], onDelete: Cascade)
   leads        Lead[] // customer inquiries linked back via Lead.packageId (SetNull on delete)
+  bookings     PackageBooking[]
   offerTargets OfferPackageTarget[]
 
   @@index([status, validityType])

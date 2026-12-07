@@ -1100,6 +1100,89 @@
       ]
     },
     {
+      "name": "Client - Package Bookings (Buy Now)",
+      "description": "Direct package purchase flow. CLIENT authentication is required. The server snapshots package/traveller/billing details, calculates package charge + 15% tax + Rs.200 convenience fee, and creates a Razorpay order. Booking starts as PENDING_PAYMENT and becomes CONFIRMED only after payment verification or a signed capture webhook.",
+      "item": [
+        {
+          "name": "Buy package - create booking and payment order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res?.data?.id) pm.environment.set('packageBookingId', res.data.id);",
+                  "if (res?.data?.payment?.id) pm.environment.set('paymentId', res.data.payment.id);",
+                  "if (res?.data?.payment?.providerOrderId) pm.environment.set('razorpayOrderId', res.data.payment.providerOrderId);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"packageId\": \"{{packageId}}\",\n  \"travellerFirstName\": \"Rahul\",\n  \"travellerLastName\": \"Sharma\",\n  \"travellerEmail\": \"rahul@example.com\",\n  \"travellerPhone\": \"9876543210\",\n  \"adults\": 2,\n  \"children\": 0,\n  \"rooms\": 1,\n  \"travelStartDate\": \"2026-12-20\",\n  \"travelEndDate\": \"2026-12-23\",\n  \"billingAddress\": \"12 MG Road\",\n  \"billingCity\": \"Kochi\",\n  \"billingState\": \"Kerala\",\n  \"billingCountry\": \"India\",\n  \"billingPinCode\": \"682001\",\n  \"specialRequests\": \"Honeymoon room decoration if available\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/client/package-bookings",
+              "host": ["{{baseUrl}}"],
+              "path": ["client", "package-bookings"]
+            },
+            "description": "Requires a CLIENT bearer token and an APPROVED package with a positive price. For SEASONAL packages, requested dates must stay inside package start/end dates. The backend ignores client-side prices and calculates all amounts. Auto-saves packageBookingId, paymentId, and razorpayOrderId. Complete Razorpay Checkout and use Payments - Razorpay / Verify payment to confirm the booking."
+          }
+        },
+        {
+          "name": "List my package bookings",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/client/package-bookings?page=0&size=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["client", "package-bookings"],
+              "query": [
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "20" },
+                { "key": "status", "value": "CONFIRMED", "disabled": true, "description": "PENDING_PAYMENT | CONFIRMED | CANCELLED" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get my package booking detail",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/client/package-bookings/{{packageBookingId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["client", "package-bookings", "{{packageBookingId}}"]
+            }
+          }
+        },
+        {
+          "name": "Cancel my package booking",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Travel plans changed\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/client/package-bookings/{{packageBookingId}}/cancel",
+              "host": ["{{baseUrl}}"],
+              "path": ["client", "package-bookings", "{{packageBookingId}}", "cancel"]
+            },
+            "description": "Cancels PENDING_PAYMENT or CONFIRMED bookings. A confirmed paid booking requests a full Razorpay refund; the signed refund webhook updates paymentStatus to REFUNDED."
+          }
+        }
+      ]
+    },
+    {
       "name": "Client â€” Property Bookings",
       "description": "Guest-facing Razorpay booking flow. CLIENT role required. Creating a booking returns the existing booking fields plus a `payment` checkout object and starts at `PENDING_PAYMENT`. A verified capture changes it to `CONFIRMED` and sends confirmation emails.\n\n**Lifecycle:** `PENDING_PAYMENT` â†’ `CONFIRMED` â†’ `CHECKED_IN` â†’ `COMPLETED`. Guest cancellation of a captured CONFIRMED booking requests a full gateway refund.",
       "item": [
@@ -1334,7 +1417,7 @@
     },
     {
       "name": "Payments â€” Razorpay",
-      "description": "Shared payment APIs for property bookings, vendor subscriptions, and wallet top-ups. Booking/subscription creation responses auto-save `paymentId` and `razorpayOrderId` when their Tests scripts are run. Use Razorpay Checkout in the frontend, then send its three returned fields to Verify payment. The webhook request is mainly a signature-testing template; normal webhook calls come directly from Razorpay.",
+      "description": "Shared payment APIs for property bookings, package bookings, vendor subscriptions, and wallet top-ups. Booking/subscription creation responses auto-save `paymentId` and `razorpayOrderId` when their Tests scripts are run. Use Razorpay Checkout in the frontend, then send its three returned fields to Verify payment. The webhook request is mainly a signature-testing template; normal webhook calls come directly from Razorpay.",
       "item": [
         {
           "name": "Verify checkout payment",

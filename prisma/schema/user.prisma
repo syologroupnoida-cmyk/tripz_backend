@@ -24,6 +24,7 @@ model User {
   leadsSubmitted  Lead[]           @relation("CustomerLeads")
   directLeads     Lead[]           @relation("VendorDirectLeads")
   payments        Payment[]
+  packageBookings PackageBooking[]
   notifications   Notification[]
 
   @@index([role])
