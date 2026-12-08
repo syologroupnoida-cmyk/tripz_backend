@@ -12,11 +12,9 @@ import { sendPasswordChangedNotice } from '../mail/index.js';
 import { issueAndSendPasswordResetOtp, buildOtpMetadata } from './_helpers.js';
 
 /**
- * isActive=false has two distinct meanings:
- *   1. Vendor just submitted KYC and is waiting for admin review.
- *      → harmless to let them reset their password; admin still gates login.
- *   2. Account permanently disabled / banned by admin.
- *      → block everything.
+ * Compatibility for accounts that submitted KYC before the dashboard-first
+ * flow was introduced and have not yet received the data migration. New KYC
+ * submissions keep the account active.
  *
  * This helper returns `true` only for case (1). Used to selectively allow
  * password reset for vendors-under-review while keeping deactivated accounts
@@ -42,8 +40,8 @@ export const requestPasswordReset = async ({ email }) => {
     return { message: messageText, otp: buildOtpMetadata() };
   }
 
-  // isActive=false: allow ONLY if the vendor is in admin-review limbo.
-  // Permanently deactivated accounts still get the silent generic response.
+  // Permanently deactivated accounts get the silent generic response. Retain
+  // support for legacy submitted vendors until the migration is deployed.
   if (!user.isActive) {
     const underReview = await isVendorAwaitingReview(user);
     if (!underReview) {

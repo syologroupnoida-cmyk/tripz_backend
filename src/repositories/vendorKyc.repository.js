@@ -140,10 +140,8 @@ export const markAadhaarVerified = async ({ vendorUserId }) => {
  * Transactionally:
  *   1. Upserts the VendorKyc main row (resets review fields on resubmit).
  *   2. Flips VendorProfile.kycStatus → SUBMITTED.
- *   3. Deactivates the User (isActive=false) — vendor can't log in again
- *      until admin approves. Existing access tokens still work until expiry
- *      (~15 min) so the vendor can see the "thank you" screen.
- *   4. Revokes all refresh tokens so the session can't be extended.
+ * The vendor account stays active so they can use the dashboard to track the
+ * review. KYC-gated business routes remain unavailable until approval.
  */
 export const upsertKycAndMarkSubmitted = async ({ vendorUserId, kyc }) => {
   return prisma.$transaction(async (tx) => {
@@ -164,20 +162,6 @@ export const upsertKycAndMarkSubmitted = async ({ vendorUserId, kyc }) => {
       where: { userId: vendorUserId },
       data: { kycStatus: 'SUBMITTED' },
       select: { userId: true, kycStatus: true, updatedAt: true },
-    });
-
-    // Deactivate the account so the vendor can't log in again until admin
-    // makes a decision. They'll see a clear "under review" message on login.
-    await tx.user.update({
-      where: { id: vendorUserId },
-      data: { isActive: false },
-    });
-
-    // Revoke all refresh tokens so they can't extend the current session
-    // beyond the access token's natural expiry.
-    await tx.refreshToken.updateMany({
-      where: { userId: vendorUserId, isRevoked: false },
-      data: { isRevoked: true },
     });
 
     const documents = await tx.vendorKycDocument.findMany({
@@ -220,9 +204,8 @@ export const approveKyc = async ({ vendorUserId, adminId }) => {
   });
 };
 
-// Admin rejects the KYC — re-activates the User so the vendor can log
-// back in, see the rejection reason, and resubmit a corrected KYC.
-// (A second submission will flip isActive back to false.)
+// Admin rejects the KYC. Keep the account active so the vendor can see the
+// rejection reason and resubmit corrected information from the dashboard.
 export const rejectKyc = async ({ vendorUserId, adminId, reason }) => {
   return prisma.$transaction(async (tx) => {
     const kyc = await tx.vendorKyc.update({

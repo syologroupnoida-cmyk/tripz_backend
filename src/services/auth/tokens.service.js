@@ -99,7 +99,7 @@ export const refreshTokens = async (incomingRefreshToken) => {
     accessToken: newAccessToken,
     refreshToken: newRefreshToken,
     refreshExpiresAt: newExpiresAt,
-    user: sanitizeUser(user),
+    user: sanitizeUser(user, { vendorProfile }),
   };
 };
 

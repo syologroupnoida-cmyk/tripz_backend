@@ -51,9 +51,9 @@ const buildApprovalSummary = (kycStatus) => {
       return {
         status: 'PENDING_ADMIN_REVIEW',
         adminApproved: false,
-        canLogin: false,
+        canLogin: true,
         message:
-          'Your application is under review. We will email you once an admin approves your account.',
+          'Your application is under review. You can track its status from your dashboard.',
       };
     case 'APPROVED':
       return {

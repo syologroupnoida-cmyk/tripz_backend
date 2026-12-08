@@ -180,12 +180,10 @@ export const updateProfileSchema = z
   .object({
     firstName: nameField.optional(),
     lastName:  nameField.optional(),
-    avatarUrl: z
-      .string()
-      .trim()
-      .max(1000, 'avatarUrl too long')
-      .optional()
-      .or(z.literal('').transform(() => null)),
+    avatarUrl: z.preprocess(
+      (value) => (typeof value === 'string' && value.trim() === '' ? null : value),
+      z.string().trim().max(1000, 'avatarUrl too long').nullable(),
+    ).optional(),
   })
   .strict()
   .refine((d) => Object.keys(d).length > 0, {

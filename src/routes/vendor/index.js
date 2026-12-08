@@ -4,6 +4,7 @@ import {
   authorizeRoles,
   requireVendorType,
 } from '../../middlewares/auth.middleware.js';
+import { requireKycApproved } from '../../middlewares/kyc.middleware.js';
 import vendorRoutes from './vendor.routes.js';
 import walletRoutes from './wallet.routes.js';
 import leadsRoutes from './leads.routes.js';
@@ -21,7 +22,13 @@ const router = Router();
 router.use(authenticateUser, authorizeRoles(['VENDOR']));
 
 // Shared across all vendor types (travel agents + property owners + future).
+// This router contains KYC endpoints and remains available before approval.
 router.use('/', vendorRoutes);
+
+// Everything below is a vendor business operation. Vendors can still log in,
+// view notifications/profile, and manage KYC, but need approval for these.
+router.use(requireKycApproved);
+
 router.use('/wallet', walletRoutes);
 router.use('/leads', leadsRoutes);
 router.use('/subscription-plans', subscriptionPlansRoutes);

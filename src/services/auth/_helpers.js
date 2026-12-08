@@ -40,8 +40,8 @@ export const buildOtpMetadata = ({ createdAt = new Date() } = {}) => {
  *
  *   NOT_SUBMITTED / IN_PROGRESS → COMPLETE_KYC   (start or resume KYC wizard)
  *   REJECTED                    → RESUBMIT_KYC   (fix + resubmit)
- *   SUBMITTED                   → AWAITING_APPROVAL  (rarely seen — login is
- *                                                    blocked in this state)
+ *   SUBMITTED                   → AWAITING_APPROVAL  (dashboard remains open;
+ *                                                    business routes are gated)
  *   APPROVED                    → DASHBOARD      (full access)
  */
 export const deriveVendorNextStep = (kycStatus) => {
