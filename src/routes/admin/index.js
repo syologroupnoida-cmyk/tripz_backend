@@ -13,6 +13,7 @@ import dashboardRoutes from './dashboard.routes.js';
 import offersRoutes from './offers.routes.js';
 import blogsRoutes from './blogs.routes.js';
 import businessProfilesRoutes from './businessProfiles.routes.js';
+import contactInquiriesRoutes from './contactInquiries.routes.js';
 
 const router = Router();
 
@@ -24,6 +25,7 @@ router.use('/dashboard', dashboardRoutes);
 router.use('/offers', offersRoutes);
 router.use('/blogs', blogsRoutes);
 router.use('/business-profiles', businessProfilesRoutes);
+router.use('/contact-inquiries', contactInquiriesRoutes);
 router.use('/vendors', vendorsRoutes);
 router.use('/leads', leadsRoutes);
 router.use('/subscription-plans', subscriptionPlansRoutes);

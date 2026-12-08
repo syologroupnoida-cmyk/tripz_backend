@@ -119,3 +119,16 @@ export const registrationPhoneCheckRateLimit = createRateLimit({
   message: 'Too many phone availability checks. Please try again later.',
   code: 'REGISTRATION_PHONE_CHECK_RATE_LIMIT',
 });
+
+export const submitContactInquiryRateLimit = createRateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 5,
+  getKey: (req) => {
+    const email = req.body?.email;
+    return typeof email === 'string' && email.trim()
+      ? `contact-inquiry:${email.trim().toLowerCase()}:${req.ip}`
+      : `contact-inquiry:ip:${req.ip}`;
+  },
+  message: 'Too many contact inquiries. Please try again later.',
+  code: 'CONTACT_INQUIRY_RATE_LIMIT',
+});

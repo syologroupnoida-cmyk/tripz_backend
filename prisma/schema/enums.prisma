@@ -250,3 +250,8 @@ enum NotificationCategory {
   SUBSCRIPTION
   SYSTEM
 }
+
+enum ContactInquiryStatus {
+  UNREAD
+  READ
+}

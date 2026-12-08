@@ -1,0 +1,15 @@
+model ContactInquiry {
+  id     String               @id @default(uuid())
+  name   String
+  email  String
+  phone  String
+  status ContactInquiryStatus @default(UNREAD)
+  readAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, createdAt])
+  @@index([createdAt])
+  @@map("contact_inquiries")
+}
