@@ -112,6 +112,12 @@ export const sendRegistrationEmailOtpSchema = z
 
 export const verifyRegistrationEmailOtpSchema = verifyEmailSchema;
 
+export const checkRegistrationPhoneSchema = z
+  .object({
+    phone: phoneField,
+  })
+  .strict();
+
 export const resendOtpSchema = z
   .object({
     email: emailField,

@@ -21,6 +21,17 @@ const verifyRegistrationPhone = async ({ phone, phoneVerificationToken }) => {
   return verifiedPhone;
 };
 
+export const checkRegistrationPhoneAvailability = async ({ phone }) => {
+  const normalizedPhone = normalizeIndianMobile(phone);
+  if (await userRepo.userExistsByPhone(normalizedPhone)) {
+    throw ApiError.conflict('An account with this phone number already exists.', {
+      code: 'PHONE_ALREADY_REGISTERED',
+    });
+  }
+
+  return { phone: normalizedPhone, available: true };
+};
+
 export const registerCustomer = async ({
   firstName, lastName, email, phone, password,
   phoneVerificationToken, emailVerificationToken,

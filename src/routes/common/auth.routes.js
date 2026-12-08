@@ -17,10 +17,12 @@ import {
   changePasswordSchema,
   sendRegistrationEmailOtpSchema,
   verifyRegistrationEmailOtpSchema,
+  checkRegistrationPhoneSchema,
 } from '../../validators/auth.validator.js';
 import {
   registrationEmailSendRateLimit,
   registrationEmailVerifyRateLimit,
+  registrationPhoneCheckRateLimit,
 } from '../../middlewares/rateLimit.middleware.js';
 
 const router = Router();
@@ -36,6 +38,12 @@ router.post(
   registrationEmailVerifyRateLimit,
   validateRequest(verifyRegistrationEmailOtpSchema),
   authController.verifyRegistrationEmailOtp,
+);
+router.post(
+  '/registration/phone/check-availability',
+  registrationPhoneCheckRateLimit,
+  validateRequest(checkRegistrationPhoneSchema),
+  authController.checkRegistrationPhone,
 );
 
 router.post('/register', validateRequest(registerSchema), authController.register);

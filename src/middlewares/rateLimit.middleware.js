@@ -105,3 +105,17 @@ export const registrationEmailVerifyRateLimit = createRateLimit({
   message: 'Too many email verification attempts. Please try again later.',
   code: 'REGISTRATION_EMAIL_VERIFY_RATE_LIMIT',
 });
+
+export const registrationPhoneCheckRateLimit = createRateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  getKey: (req) => {
+    const phone = req.body?.phone;
+    const digits = typeof phone === 'string' ? phone.replace(/\D/g, '') : '';
+    return digits
+      ? `registration-phone-check:${digits}:${req.ip}`
+      : `registration-phone-check:ip:${req.ip}`;
+  },
+  message: 'Too many phone availability checks. Please try again later.',
+  code: 'REGISTRATION_PHONE_CHECK_RATE_LIMIT',
+});

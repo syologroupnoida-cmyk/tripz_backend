@@ -6,7 +6,11 @@
 // Helpers in _helpers.js are intentionally NOT re-exported — they're private
 // to this folder.
 
-export { registerCustomer, registerAgent } from './registration.service.js';
+export {
+  registerCustomer,
+  registerAgent,
+  checkRegistrationPhoneAvailability,
+} from './registration.service.js';
 export { loginUser } from './login.service.js';
 export { loginWithGoogle } from './googleLogin.service.js';
 export { verifyEmailWithOtp, resendVerificationOtp } from './emailVerification.service.js';

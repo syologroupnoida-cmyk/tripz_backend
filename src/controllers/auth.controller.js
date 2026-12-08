@@ -51,6 +51,16 @@ export const verifyRegistrationEmailOtp = asyncHandler(async (req, res) => {
     data: result,
   });
 });
+
+export const checkRegistrationPhone = asyncHandler(async (req, res) => {
+  const result = await authService.checkRegistrationPhoneAvailability(req.body);
+  return sendSuccess(res, {
+    statusCode: 200,
+    message: 'Phone number is available for registration.',
+    data: result,
+  });
+});
+
 export const login = asyncHandler(async (req, res) => {
   const { email, password } = req.body;
   const result = await authService.loginUser({ email, password });
