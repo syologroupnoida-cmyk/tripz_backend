@@ -139,11 +139,12 @@ export const markAadhaarVerified = async ({ vendorUserId }) => {
  *
  * Transactionally:
  *   1. Upserts the VendorKyc main row (resets review fields on resubmit).
- *   2. Flips VendorProfile.kycStatus → SUBMITTED.
+ *   2. Upserts wizard document numbers/URLs without clearing verification data.
+ *   3. Flips VendorProfile.kycStatus → SUBMITTED.
  * The vendor account stays active so they can use the dashboard to track the
  * review. KYC-gated business routes remain unavailable until approval.
  */
-export const upsertKycAndMarkSubmitted = async ({ vendorUserId, kyc }) => {
+export const upsertKycAndMarkSubmitted = async ({ vendorUserId, kyc, documents = [] }) => {
   return prisma.$transaction(async (tx) => {
     const created = await tx.vendorKyc.upsert({
       where: { vendorUserId },
@@ -157,6 +158,24 @@ export const upsertKycAndMarkSubmitted = async ({ vendorUserId, kyc }) => {
       },
       select: KYC_SELECT,
     });
+
+    for (const document of documents) {
+      await tx.vendorKycDocument.upsert({
+        where: {
+          vendorUserId_type: { vendorUserId, type: document.type },
+        },
+        create: {
+          vendorUserId,
+          type: document.type,
+          documentNumber: document.documentNumber ?? null,
+          documentUrl: document.documentUrl ?? null,
+        },
+        update: {
+          documentNumber: document.documentNumber ?? null,
+          documentUrl: document.documentUrl ?? null,
+        },
+      });
+    }
 
     const profile = await tx.vendorProfile.update({
       where: { userId: vendorUserId },

@@ -81,9 +81,8 @@ const buildApprovalSummary = (kycStatus) => {
 };
 
 /**
- * Reshape the wizard payload to ONLY the company-level fields persisted on
- * VendorKyc. Document fields (panNumber / aadhaarNumber / etc.) are handled
- * separately by the verify endpoints — they're not stored from this payload.
+ * Reshape the company-level wizard fields persisted on VendorKyc. Document
+ * numbers/images are persisted separately on VendorKycDocument rows.
  */
 const mapPayloadToKyc = (payload) => ({
   companyName: payload.companyName,
@@ -156,10 +155,47 @@ export const submitMyKyc = async ({ vendorUserId, payload }) => {
     });
   }
 
+  const submittedPanNumber = payload.panNumber?.toUpperCase();
+  if (submittedPanNumber && submittedPanNumber !== panDoc.documentNumber) {
+    throw new ApiError(422, 'The submitted PAN does not match the verified PAN.', {
+      code: 'DOCUMENT_NUMBER_MISMATCH',
+      type: 'PAN',
+    });
+  }
+
+  const aadhaarDoc = profile.documents.find((d) => d.type === 'AADHAR');
+  if (
+    payload.aadharNumber
+    && aadhaarDoc?.thirdPartyVerified
+    && payload.aadharNumber !== aadhaarDoc.documentNumber
+  ) {
+    throw new ApiError(422, 'The submitted Aadhaar does not match the verified Aadhaar.', {
+      code: 'DOCUMENT_NUMBER_MISMATCH',
+      type: 'AADHAR',
+    });
+  }
+
+  const documents = [];
+  if (payload.panDocument) {
+    documents.push({
+      type: 'PAN',
+      documentNumber: panDoc.documentNumber,
+      documentUrl: payload.panDocument,
+    });
+  }
+  if (payload.aadharDocument || payload.aadharNumber) {
+    documents.push({
+      type: 'AADHAR',
+      documentNumber: payload.aadharNumber ?? aadhaarDoc?.documentNumber ?? null,
+      documentUrl: payload.aadharDocument ?? aadhaarDoc?.documentUrl ?? null,
+    });
+  }
+
   const kycFields = mapPayloadToKyc(payload);
   const { kyc, profile: updatedProfile } = await kycRepo.upsertKycAndMarkSubmitted({
     vendorUserId,
     kyc: kycFields,
+    documents,
   });
 
   return {
