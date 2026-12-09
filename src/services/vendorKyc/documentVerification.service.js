@@ -32,7 +32,7 @@ export { logKycVerificationMode } from './providers/index.js';
 //   Instant verifications (PAN)
 // -----------------------------------------------------------------------------
 
-export const verifyPan = async ({ vendorUserId, number }) => {
+export const verifyPan = async ({ vendorUserId, number, documentUrl }) => {
   // Idempotency: if this PAN was already verified for this vendor, return
   // the cached result. Each Surepass call costs credits — re-verifying the
   // same successful number is a waste. A DIFFERENT number (vendor edited
@@ -42,8 +42,11 @@ export const verifyPan = async ({ vendorUserId, number }) => {
     existing?.thirdPartyVerified &&
     existing.documentNumber === number
   ) {
+    const document = existing.documentUrl === documentUrl
+      ? existing
+      : await kycRepo.updateKycDocumentUrl({ vendorUserId, type: 'PAN', documentUrl });
     return {
-      document: existing,
+      document,
       holderName:
         existing.thirdPartyResponse?.data?.full_name ??
         existing.thirdPartyResponse?.holderName ??
@@ -63,6 +66,7 @@ export const verifyPan = async ({ vendorUserId, number }) => {
     vendorUserId,
     type: 'PAN',
     documentNumber: number,
+    documentUrl,
     thirdPartyVerified: true,
     thirdPartyProvider: PROVIDER_NAME,
     thirdPartyVerifiedAt: new Date(),
@@ -82,7 +86,7 @@ export const verifyPan = async ({ vendorUserId, number }) => {
 
 const FORMAT_ONLY_PROVIDER = 'FORMAT_ONLY';
 
-export const verifyGstin = async ({ vendorUserId, number }) => {
+export const verifyGstin = async ({ vendorUserId, number, documentUrl }) => {
   if (!GSTIN_REGEX.test(number)) {
     throw new ApiError(422, 'GSTIN format is invalid.', {
       code: 'DOCUMENT_VERIFICATION_FAILED',
@@ -92,12 +96,16 @@ export const verifyGstin = async ({ vendorUserId, number }) => {
   // Idempotency: skip the DB write if already verified with the same number.
   const existing = await kycRepo.findKycDocument({ vendorUserId, type: 'GSTIN' });
   if (existing?.thirdPartyVerified && existing.documentNumber === number) {
-    return { document: existing, alreadyVerified: true };
+    const document = existing.documentUrl === documentUrl
+      ? existing
+      : await kycRepo.updateKycDocumentUrl({ vendorUserId, type: 'GSTIN', documentUrl });
+    return { document, alreadyVerified: true };
   }
   const document = await kycRepo.upsertKycDocument({
     vendorUserId,
     type: 'GSTIN',
     documentNumber: number,
+    documentUrl,
     thirdPartyVerified: true,
     thirdPartyProvider: FORMAT_ONLY_PROVIDER,
     thirdPartyVerifiedAt: new Date(),
@@ -109,7 +117,7 @@ export const verifyGstin = async ({ vendorUserId, number }) => {
   return { document, alreadyVerified: false };
 };
 
-export const verifyCin = async ({ vendorUserId, number }) => {
+export const verifyCin = async ({ vendorUserId, number, documentUrl }) => {
   if (!CIN_REGEX.test(number)) {
     throw new ApiError(422, 'CIN format is invalid.', {
       code: 'DOCUMENT_VERIFICATION_FAILED',
@@ -118,12 +126,16 @@ export const verifyCin = async ({ vendorUserId, number }) => {
   }
   const existing = await kycRepo.findKycDocument({ vendorUserId, type: 'CIN' });
   if (existing?.thirdPartyVerified && existing.documentNumber === number) {
-    return { document: existing, alreadyVerified: true };
+    const document = existing.documentUrl === documentUrl
+      ? existing
+      : await kycRepo.updateKycDocumentUrl({ vendorUserId, type: 'CIN', documentUrl });
+    return { document, alreadyVerified: true };
   }
   const document = await kycRepo.upsertKycDocument({
     vendorUserId,
     type: 'CIN',
     documentNumber: number,
+    documentUrl,
     thirdPartyVerified: true,
     thirdPartyProvider: FORMAT_ONLY_PROVIDER,
     thirdPartyVerifiedAt: new Date(),
@@ -150,7 +162,7 @@ export const verifyCin = async ({ vendorUserId, number }) => {
 //   The codeHash field is not meaningful here — DigiLocker owns the OTP.
 // -----------------------------------------------------------------------------
 
-export const initiateAadhaarVerification = async ({ vendorUserId, number }) => {
+export const initiateAadhaarVerification = async ({ vendorUserId, number, documentUrl }) => {
   // Idempotency: if this Aadhaar was already verified for this vendor, skip
   // the DigiLocker session entirely. No Surepass credits used. The frontend
   // sees `alreadyVerified: true` and can skip showing the DigiLocker UI.
@@ -160,14 +172,17 @@ export const initiateAadhaarVerification = async ({ vendorUserId, number }) => {
     existing?.thirdPartyVerified &&
     existing.documentNumber === number
   ) {
+    const document = existing.documentUrl === documentUrl
+      ? existing
+      : await kycRepo.updateKycDocumentUrl({ vendorUserId, type: 'AADHAR', documentUrl });
     return {
       sessionId: null,
       expiresAt: null,
       redirectUrl: null,
       alreadyVerified: true,
       holderName:
-        existing.thirdPartyResponse?.metadata?.name ??
-        existing.thirdPartyResponse?.holderName ??
+        document.thirdPartyResponse?.metadata?.name ??
+        document.thirdPartyResponse?.holderName ??
         null,
     };
   }
@@ -186,6 +201,7 @@ export const initiateAadhaarVerification = async ({ vendorUserId, number }) => {
     vendorUserId,
     type: 'AADHAR',
     documentNumber: number,
+    documentUrl,
     thirdPartyVerified: false,
     thirdPartyProvider: PROVIDER_NAME,
     thirdPartyVerifiedAt: null,
@@ -266,6 +282,7 @@ export const completeAadhaarVerification = async ({ vendorUserId, sessionId }) =
     vendorUserId,
     type: 'AADHAR',
     documentNumber: aadhaarDoc.documentNumber,
+    documentUrl: aadhaarDoc.documentUrl,
     thirdPartyVerified: true,
     thirdPartyProvider: PROVIDER_NAME,
     thirdPartyVerifiedAt: new Date(),

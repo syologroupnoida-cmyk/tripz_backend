@@ -1920,10 +1920,10 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"number\": \"ABCDE1234F\"\n}"
+              "raw": "{\n  \"number\": \"ABCDE1234F\",\n  \"documentUrl\": \"https://res.cloudinary.com/your-pan-upload.jpg\"\n}"
             },
             "url": { "raw": "{{baseUrl}}/vendor/kyc/verify/pan", "host": ["{{baseUrl}}"], "path": ["vendor", "kyc", "verify", "pan"] },
-            "description": "Calls Surepass PAN verification + saves the verified document. Idempotent â€” won't recharge the API if the PAN is already verified for this vendor.\n\n**Body:** `{ number }` â€” the 10-character PAN. Auto-uppercased server-side."
+            "description": "Upload the PAN image first, then call this endpoint with its URL. Calls Surepass and saves the PAN number, image URL, and verification result together. Idempotent â€” the same verified PAN is not charged again; a new image URL updates the existing row."
           }
         },
         {
@@ -1933,10 +1933,10 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"number\": \"29ABCDE1234F1Z5\"\n}"
+              "raw": "{\n  \"number\": \"29ABCDE1234F1Z5\",\n  \"documentUrl\": \"https://res.cloudinary.com/your-gstin-certificate.jpg\"\n}"
             },
             "url": { "raw": "{{baseUrl}}/vendor/kyc/verify/gstin", "host": ["{{baseUrl}}"], "path": ["vendor", "kyc", "verify", "gstin"] },
-            "description": "Validates the GSTIN format (saves Surepass credits â€” no third-party call). Stores the document with `isVerified: true` once format passes.\n\n**Body:** `{ number }` â€” the 15-character GSTIN."
+            "description": "Upload the GSTIN certificate first. Validates its format and saves the number plus certificate URL; no third-party provider call is made."
           }
         },
         {
@@ -1946,10 +1946,10 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"number\": \"U72200KA2010PTC053791\"\n}"
+              "raw": "{\n  \"number\": \"U72200KA2010PTC053791\",\n  \"documentUrl\": \"https://res.cloudinary.com/your-cin-certificate.jpg\"\n}"
             },
             "url": { "raw": "{{baseUrl}}/vendor/kyc/verify/cin", "host": ["{{baseUrl}}"], "path": ["vendor", "kyc", "verify", "cin"] },
-            "description": "Validates the CIN format. Same idea as GSTIN â€” saves third-party credits.\n\n**Body:** `{ number }` â€” the 21-character CIN."
+            "description": "Upload the CIN certificate first. Validates its format and saves the number plus certificate URL; no third-party provider call is made."
           }
         },
         {
@@ -1959,10 +1959,10 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"number\": \"123412341234\"\n}"
+              "raw": "{\n  \"number\": \"123412341234\",\n  \"documentUrl\": \"https://res.cloudinary.com/your-aadhaar-upload.jpg\"\n}"
             },
             "url": { "raw": "{{baseUrl}}/vendor/kyc/verify/aadhaar/initiate", "host": ["{{baseUrl}}"], "path": ["vendor", "kyc", "verify", "aadhaar", "initiate"] },
-            "description": "Returns a DigiLocker OAuth URL + `sessionId` (parked Surepass client_id). Open the URL in a browser, complete Aadhaar OAuth at DigiLocker. Save the `sessionId` to the env as `{{digilockerSessionId}}` for Step 2.\n\n**Body:** `{ number }` â€” the 12-digit Aadhaar number."
+            "description": "Upload the Aadhaar image first. Saves its URL while initiating DigiLocker verification and returns an OAuth URL plus `sessionId`. Open the URL, complete DigiLocker, then use the saved sessionId in Step 2."
           }
         },
         {
@@ -1985,7 +1985,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"companyName\": \"Acme Travel Pvt Ltd\",\n  \"businessName\": \"Acme Trips\",\n  \"companyType\": \"PVT_LTD\",\n  \"companySince\": 5,\n  \"teamSize\": 12,\n  \"companyLogo\": \"https://res.cloudinary.com/your-upload-url.jpg\",\n  \"country\": \"India\",\n  \"officeAddress\": \"123, MG Road\",\n  \"officeCity\": \"Bangalore\",\n  \"officeState\": \"Karnataka\",\n  \"services\": [\"PACKAGES\", \"FLIGHTS\", \"HOTELS\"],\n  \"destinations\": [\"Goa\", \"Kerala\", \"Bali\"],\n  \"dailyLeadRequirement\": 10,\n  \"profileUrl\": \"https://acmetrips.com\",\n  \"facebookUrl\": \"https://facebook.com/acmetrips\",\n  \"instagramUrl\": \"https://instagram.com/acmetrips\",\n  \"referralSource\": \"GOOGLE\",\n  \"otherSource\": \"\",\n  \"marketplaceWorked\": \"YES\",\n  \"panNumber\": \"ABCDE1234F\",\n  \"panDocument\": \"https://res.cloudinary.com/your-pan-upload.jpg\",\n  \"aadharNumber\": \"123456789012\",\n  \"aadharDocument\": \"https://res.cloudinary.com/your-aadhaar-upload.jpg\",\n  \"agreeTerms\": true,\n  \"declareTrue\": true\n}"
+              "raw": "{\n  \"companyName\": \"Acme Travel Pvt Ltd\",\n  \"businessName\": \"Acme Trips\",\n  \"companyType\": \"PVT_LTD\",\n  \"companySince\": 5,\n  \"teamSize\": 12,\n  \"companyLogo\": \"https://res.cloudinary.com/your-upload-url.jpg\",\n  \"country\": \"India\",\n  \"officeAddress\": \"123, MG Road\",\n  \"officeCity\": \"Bangalore\",\n  \"officeState\": \"Karnataka\",\n  \"services\": [\"PACKAGES\", \"FLIGHTS\", \"HOTELS\"],\n  \"destinations\": [\"Goa\", \"Kerala\", \"Bali\"],\n  \"dailyLeadRequirement\": 10,\n  \"profileUrl\": \"https://acmetrips.com\",\n  \"facebookUrl\": \"https://facebook.com/acmetrips\",\n  \"instagramUrl\": \"https://instagram.com/acmetrips\",\n  \"referralSource\": \"GOOGLE\",\n  \"otherSource\": \"\",\n  \"marketplaceWorked\": \"YES\",\n  \"agreeTerms\": true,\n  \"declareTrue\": true\n}"
             },
             "url": { "raw": "{{baseUrl}}/vendor/kyc", "host": ["{{baseUrl}}"], "path": ["vendor", "kyc"] },
             "description": "Persists company-level fields and flips `kycStatus â†’ SUBMITTED`.\n\n**Side effects:** `User.isActive = false`, all refresh tokens revoked, vendor appears in admin review queue.\n\n**Pre-req:** PAN must be third-party verified. Returns 422 if not.\n\n**Field reference:**\n- `companyType` â€” one of: `PROPRIETORSHIP`, `PARTNERSHIP`, `LLP`, `PVT_LTD`, `PUBLIC_LTD`, `OTHER` (aliases accepted: `'PRIVATE LIMITED'`, `'PVT LTD'`, etc.)\n- `companySince` â€” years in business (integer)\n- `companyLogo` â€” Cloudinary URL (use `/uploads/image` first)\n- `profileUrl` â€” your website URL\n- `referralSource` â€” `REFERENCE`, `GOOGLE`, `SOCIAL_MEDIA`, `ADVERTISEMENT`, `OTHER`\n- `marketplaceWorked` â€” `\"YES\"` / `\"NO\"` / boolean\n- `agreeTerms` & `declareTrue` â€” booleans (legal declaration)"

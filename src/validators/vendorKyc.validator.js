@@ -127,12 +127,6 @@ export const submitKycSchema = z
     agreeTerms: z.boolean().optional().default(false),
     declareTrue: z.boolean().optional().default(false),
 
-    // ---- Document fields (paired number + URL per doc) ----
-    panNumber: optionalTrimmed(20, 'PAN number'),
-    panDocument: optionalUrl,
-
-    aadharNumber: optionalTrimmed(20, 'Aadhar number'),
-    aadharDocument: optionalUrl,
   })
   .passthrough();
 
@@ -145,16 +139,32 @@ const docNumberField = (label, max = 30) =>
     .min(2, `${label} is too short`)
     .max(max, `${label} is too long`);
 
+const documentUrlField = (label) => z
+  .string({ required_error: `Upload the ${label} image first` })
+  .trim()
+  .min(1, `Upload the ${label} image first`)
+  .max(1000, `${label} image URL is too long`)
+  .url(`${label} image URL is invalid`);
+
 export const verifyPanSchema = z
-  .object({ number: docNumberField('PAN', 10) })
+  .object({
+    number: docNumberField('PAN', 10),
+    documentUrl: documentUrlField('PAN'),
+  })
   .strict();
 
 export const verifyGstinSchema = z
-  .object({ number: docNumberField('GSTIN', 15) })
+  .object({
+    number: docNumberField('GSTIN', 15),
+    documentUrl: documentUrlField('GSTIN certificate'),
+  })
   .strict();
 
 export const verifyCinSchema = z
-  .object({ number: docNumberField('CIN', 21) })
+  .object({
+    number: docNumberField('CIN', 21),
+    documentUrl: documentUrlField('CIN certificate'),
+  })
   .strict();
 
 export const aadhaarInitiateSchema = z
@@ -163,6 +173,7 @@ export const aadhaarInitiateSchema = z
       .string({ required_error: 'Aadhaar number is required' })
       .trim()
       .regex(/^[0-9]{12}$/, 'Aadhaar must be 12 digits'),
+    documentUrl: documentUrlField('Aadhaar'),
   })
   .strict();
 

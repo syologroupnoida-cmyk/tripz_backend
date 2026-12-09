@@ -31,6 +31,7 @@ export const verifyPan = asyncHandler(async (req, res) => {
   const data = await kycService.verifyPan({
     vendorUserId: req.user.id,
     number: req.body.number,
+    documentUrl: req.body.documentUrl,
   });
   return sendSuccess(res, {
     statusCode: 200,
@@ -45,6 +46,7 @@ export const verifyGstin = asyncHandler(async (req, res) => {
   const data = await kycService.verifyGstin({
     vendorUserId: req.user.id,
     number: req.body.number,
+    documentUrl: req.body.documentUrl,
   });
   return sendSuccess(res, {
     statusCode: 200,
@@ -59,6 +61,7 @@ export const verifyCin = asyncHandler(async (req, res) => {
   const data = await kycService.verifyCin({
     vendorUserId: req.user.id,
     number: req.body.number,
+    documentUrl: req.body.documentUrl,
   });
   return sendSuccess(res, {
     statusCode: 200,
@@ -73,6 +76,7 @@ export const initiateAadhaarVerification = asyncHandler(async (req, res) => {
   const data = await kycService.initiateAadhaarVerification({
     vendorUserId: req.user.id,
     number: req.body.number,
+    documentUrl: req.body.documentUrl,
   });
   return sendSuccess(res, {
     statusCode: 200,
