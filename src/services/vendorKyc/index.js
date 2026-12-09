@@ -5,7 +5,7 @@ import {
   sendVendorApprovedNotice,
   sendVendorRejectedNotice,
 } from '../mail/index.js';
-import { createNotificationQuietly } from '../notification/index.js';
+import { createNotification } from '../notification/index.js';
 
 // Vendor-facing login page. Centralized here so all KYC outcome emails point
 // to the same URL — change once when the frontend route changes.
@@ -219,7 +219,7 @@ export const approveVendorKyc = async ({ vendorUserId, adminId }) => {
     console.error('[kyc] Failed to send vendor-approved notice:', err?.message),
   );
 
-  createNotificationQuietly({
+  await createNotification({
     userId: vendorUserId,
     category: 'KYC',
     type: 'KYC_APPROVED',
@@ -227,8 +227,10 @@ export const approveVendorKyc = async ({ vendorUserId, adminId }) => {
     message: 'Your vendor verification is approved. You can now use vendor features.',
     actionUrl: '/vendor/dashboard',
     entityType: 'VENDOR_KYC',
-    entityId: kyc.id,
-    eventKey: `kyc-approved:${kyc.id}:${kyc.updatedAt?.toISOString?.() ?? updatedProfile.kycStatus}`,
+    entityId: vendorUserId,
+    eventKey: `kyc-approved:${vendorUserId}:${kyc.reviewedAt.toISOString()}`,
+  }).catch((error) => {
+    console.error('[notification] KYC approval notification failed:', error?.message ?? error);
   });
 
   return {
@@ -281,7 +283,7 @@ export const rejectVendorKyc = async ({ vendorUserId, adminId, reason }) => {
     console.error('[kyc] Failed to send vendor-rejected notice:', err?.message),
   );
 
-  createNotificationQuietly({
+  await createNotification({
     userId: vendorUserId,
     category: 'KYC',
     type: 'KYC_REJECTED',
@@ -289,8 +291,10 @@ export const rejectVendorKyc = async ({ vendorUserId, adminId, reason }) => {
     message: `Your vendor verification was rejected: ${reason}`,
     actionUrl: '/vendor/kyc',
     entityType: 'VENDOR_KYC',
-    entityId: kyc.id,
-    eventKey: `kyc-rejected:${kyc.id}:${kyc.updatedAt?.toISOString?.() ?? updatedProfile.kycStatus}`,
+    entityId: vendorUserId,
+    eventKey: `kyc-rejected:${vendorUserId}:${kyc.reviewedAt.toISOString()}`,
+  }).catch((error) => {
+    console.error('[notification] KYC rejection notification failed:', error?.message ?? error);
   });
 
   return {
