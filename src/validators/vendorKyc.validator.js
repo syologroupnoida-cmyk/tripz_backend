@@ -146,6 +146,13 @@ const documentUrlField = (label) => z
   .max(1000, `${label} image URL is too long`)
   .url(`${label} image URL is invalid`);
 
+const optionalDocumentUrlField = (label) => z
+  .string()
+  .trim()
+  .max(1000, `${label} image URL is too long`)
+  .url(`${label} image URL is invalid`)
+  .optional();
+
 export const verifyPanSchema = z
   .object({
     number: docNumberField('PAN', 10),
@@ -156,14 +163,14 @@ export const verifyPanSchema = z
 export const verifyGstinSchema = z
   .object({
     number: docNumberField('GSTIN', 15),
-    documentUrl: documentUrlField('GSTIN certificate'),
+    documentUrl: optionalDocumentUrlField('GSTIN certificate'),
   })
   .strict();
 
 export const verifyCinSchema = z
   .object({
     number: docNumberField('CIN', 21),
-    documentUrl: documentUrlField('CIN certificate'),
+    documentUrl: optionalDocumentUrlField('CIN certificate'),
   })
   .strict();
 

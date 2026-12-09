@@ -1936,7 +1936,7 @@
               "raw": "{\n  \"number\": \"29ABCDE1234F1Z5\",\n  \"documentUrl\": \"https://res.cloudinary.com/your-gstin-certificate.jpg\"\n}"
             },
             "url": { "raw": "{{baseUrl}}/vendor/kyc/verify/gstin", "host": ["{{baseUrl}}"], "path": ["vendor", "kyc", "verify", "gstin"] },
-            "description": "Upload the GSTIN certificate first. Validates its format and saves the number plus certificate URL; no third-party provider call is made."
+            "description": "Validates and saves the GSTIN number without a third-party call. `documentUrl` is optional; include it only when the vendor uploads a GSTIN certificate."
           }
         },
         {
@@ -1949,7 +1949,7 @@
               "raw": "{\n  \"number\": \"U72200KA2010PTC053791\",\n  \"documentUrl\": \"https://res.cloudinary.com/your-cin-certificate.jpg\"\n}"
             },
             "url": { "raw": "{{baseUrl}}/vendor/kyc/verify/cin", "host": ["{{baseUrl}}"], "path": ["vendor", "kyc", "verify", "cin"] },
-            "description": "Upload the CIN certificate first. Validates its format and saves the number plus certificate URL; no third-party provider call is made."
+            "description": "Validates and saves the CIN number without a third-party call. `documentUrl` is optional; include it only when the vendor uploads a CIN certificate."
           }
         },
         {

@@ -96,9 +96,9 @@ export const verifyGstin = async ({ vendorUserId, number, documentUrl }) => {
   // Idempotency: skip the DB write if already verified with the same number.
   const existing = await kycRepo.findKycDocument({ vendorUserId, type: 'GSTIN' });
   if (existing?.thirdPartyVerified && existing.documentNumber === number) {
-    const document = existing.documentUrl === documentUrl
-      ? existing
-      : await kycRepo.updateKycDocumentUrl({ vendorUserId, type: 'GSTIN', documentUrl });
+    const document = documentUrl && existing.documentUrl !== documentUrl
+      ? await kycRepo.updateKycDocumentUrl({ vendorUserId, type: 'GSTIN', documentUrl })
+      : existing;
     return { document, alreadyVerified: true };
   }
   const document = await kycRepo.upsertKycDocument({
@@ -126,9 +126,9 @@ export const verifyCin = async ({ vendorUserId, number, documentUrl }) => {
   }
   const existing = await kycRepo.findKycDocument({ vendorUserId, type: 'CIN' });
   if (existing?.thirdPartyVerified && existing.documentNumber === number) {
-    const document = existing.documentUrl === documentUrl
-      ? existing
-      : await kycRepo.updateKycDocumentUrl({ vendorUserId, type: 'CIN', documentUrl });
+    const document = documentUrl && existing.documentUrl !== documentUrl
+      ? await kycRepo.updateKycDocumentUrl({ vendorUserId, type: 'CIN', documentUrl })
+      : existing;
     return { document, alreadyVerified: true };
   }
   const document = await kycRepo.upsertKycDocument({
