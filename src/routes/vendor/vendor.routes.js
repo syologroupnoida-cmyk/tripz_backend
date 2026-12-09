@@ -7,8 +7,7 @@ import {
   verifyPanSchema,
   verifyGstinSchema,
   verifyCinSchema,
-  aadhaarInitiateSchema,
-  aadhaarCompleteSchema,
+  verifyAadhaarSchema,
 } from '../../validators/vendorKyc.validator.js';
 
 const router = Router();
@@ -43,20 +42,11 @@ router.post(
   kycController.verifyCin,
 );
 
-// ---- Aadhaar — DigiLocker-backed verification ----
-// `initiate` returns a DigiLocker SDK URL; the frontend opens it. After the
-// user finishes verification on DigiLocker (UIDAI OTP happens there), they
-// are redirected back to the Tripz frontend callback page which fires
-// `complete` to pull the verified Aadhaar data from Surepass.
+// Aadhaar is collected for manual admin review; no DigiLocker/OTP call.
 router.post(
-  '/kyc/verify/aadhaar/initiate',
-  validateRequest(aadhaarInitiateSchema),
-  kycController.initiateAadhaarVerification,
-);
-router.post(
-  '/kyc/verify/aadhaar/complete',
-  validateRequest(aadhaarCompleteSchema),
-  kycController.completeAadhaarVerification,
+  '/kyc/verify/aadhaar',
+  validateRequest(verifyAadhaarSchema),
+  kycController.verifyAadhaar,
 );
 
 export default router;

@@ -1953,7 +1953,7 @@
           }
         },
         {
-          "name": "Aadhaar Step 1 â€” DigiLocker init",
+          "name": "Save Aadhaar for admin review",
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
@@ -1961,21 +1961,8 @@
               "mode": "raw",
               "raw": "{\n  \"number\": \"123412341234\",\n  \"documentUrl\": \"https://res.cloudinary.com/your-aadhaar-upload.jpg\"\n}"
             },
-            "url": { "raw": "{{baseUrl}}/vendor/kyc/verify/aadhaar/initiate", "host": ["{{baseUrl}}"], "path": ["vendor", "kyc", "verify", "aadhaar", "initiate"] },
-            "description": "Upload the Aadhaar image first. Saves its URL while initiating DigiLocker verification and returns an OAuth URL plus `sessionId`. Open the URL, complete DigiLocker, then use the saved sessionId in Step 2."
-          }
-        },
-        {
-          "name": "Aadhaar Step 2 â€” Complete + fetch",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"sessionId\": \"{{digilockerSessionId}}\"\n}"
-            },
-            "url": { "raw": "{{baseUrl}}/vendor/kyc/verify/aadhaar/complete", "host": ["{{baseUrl}}"], "path": ["vendor", "kyc", "verify", "aadhaar", "complete"] },
-            "description": "Fetches the verified Aadhaar data from DigiLocker via the parked Surepass session. Idempotent â€” won't refetch if Aadhaar is already verified for this vendor.\n\n**Body:** `{ sessionId }` â€” the value returned from Step 1 (initiate)."
+            "url": { "raw": "{{baseUrl}}/vendor/kyc/verify/aadhaar", "host": ["{{baseUrl}}"], "path": ["vendor", "kyc", "verify", "aadhaar"] },
+            "description": "Upload the Aadhaar image first, then save its number and URL for manual admin review. This endpoint does not call DigiLocker or perform government verification."
           }
         },
         {
@@ -1988,7 +1975,7 @@
               "raw": "{\n  \"companyName\": \"Acme Travel Pvt Ltd\",\n  \"businessName\": \"Acme Trips\",\n  \"companyType\": \"PVT_LTD\",\n  \"companySince\": 5,\n  \"teamSize\": 12,\n  \"companyLogo\": \"https://res.cloudinary.com/your-upload-url.jpg\",\n  \"country\": \"India\",\n  \"officeAddress\": \"123, MG Road\",\n  \"officeCity\": \"Bangalore\",\n  \"officeState\": \"Karnataka\",\n  \"services\": [\"PACKAGES\", \"FLIGHTS\", \"HOTELS\"],\n  \"destinations\": [\"Goa\", \"Kerala\", \"Bali\"],\n  \"dailyLeadRequirement\": 10,\n  \"profileUrl\": \"https://acmetrips.com\",\n  \"facebookUrl\": \"https://facebook.com/acmetrips\",\n  \"instagramUrl\": \"https://instagram.com/acmetrips\",\n  \"referralSource\": \"GOOGLE\",\n  \"otherSource\": \"\",\n  \"marketplaceWorked\": \"YES\",\n  \"agreeTerms\": true,\n  \"declareTrue\": true\n}"
             },
             "url": { "raw": "{{baseUrl}}/vendor/kyc", "host": ["{{baseUrl}}"], "path": ["vendor", "kyc"] },
-            "description": "Persists company-level fields and flips `kycStatus â†’ SUBMITTED`.\n\n**Side effects:** `User.isActive = false`, all refresh tokens revoked, vendor appears in admin review queue.\n\n**Pre-req:** PAN must be third-party verified. Returns 422 if not.\n\n**Field reference:**\n- `companyType` â€” one of: `PROPRIETORSHIP`, `PARTNERSHIP`, `LLP`, `PVT_LTD`, `PUBLIC_LTD`, `OTHER` (aliases accepted: `'PRIVATE LIMITED'`, `'PVT LTD'`, etc.)\n- `companySince` â€” years in business (integer)\n- `companyLogo` â€” Cloudinary URL (use `/uploads/image` first)\n- `profileUrl` â€” your website URL\n- `referralSource` â€” `REFERENCE`, `GOOGLE`, `SOCIAL_MEDIA`, `ADVERTISEMENT`, `OTHER`\n- `marketplaceWorked` â€” `\"YES\"` / `\"NO\"` / boolean\n- `agreeTerms` & `declareTrue` â€” booleans (legal declaration)"
+            "description": "Persists company-level fields and changes `kycStatus` to `SUBMITTED`. The vendor remains active and can track review status from the dashboard; KYC-gated business routes remain blocked.\n\n**Pre-req:** PAN must be verified. Returns 422 if not.\n\n**Field reference:**\n- `companyType` â€” one of: `PROPRIETORSHIP`, `PARTNERSHIP`, `LLP`, `PVT_LTD`, `PUBLIC_LTD`, `OTHER` (aliases accepted: `'PRIVATE LIMITED'`, `'PVT LTD'`, etc.)\n- `companySince` â€” years in business (integer)\n- `companyLogo` â€” Cloudinary URL (use `/uploads/image` first)\n- `profileUrl` â€” your website URL\n- `referralSource` â€” `REFERENCE`, `GOOGLE`, `SOCIAL_MEDIA`, `ADVERTISEMENT`, `OTHER`\n- `marketplaceWorked` â€” `\"YES\"` / `\"NO\"` / boolean\n- `agreeTerms` & `declareTrue` â€” booleans (legal declaration)"
           }
         },
         {

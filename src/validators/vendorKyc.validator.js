@@ -174,25 +174,13 @@ export const verifyCinSchema = z
   })
   .strict();
 
-export const aadhaarInitiateSchema = z
+export const verifyAadhaarSchema = z
   .object({
     number: z
       .string({ required_error: 'Aadhaar number is required' })
       .trim()
       .regex(/^[0-9]{12}$/, 'Aadhaar must be 12 digits'),
     documentUrl: documentUrlField('Aadhaar'),
-  })
-  .strict();
-
-// The OTP is collected + validated on DigiLocker (outside our app), so the
-// frontend only needs to POST the sessionId. The backend uses that to look
-// up the parked Surepass client_id and fetch the verified Aadhaar details.
-export const aadhaarCompleteSchema = z
-  .object({
-    sessionId: z
-      .string({ required_error: 'sessionId is required' })
-      .trim()
-      .min(8, 'sessionId is invalid'),
   })
   .strict();
 

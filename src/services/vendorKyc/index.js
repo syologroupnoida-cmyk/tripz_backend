@@ -23,8 +23,7 @@ export {
   verifyPan,
   verifyGstin,
   verifyCin,
-  initiateAadhaarVerification,
-  completeAadhaarVerification,
+  verifyAadhaar,
 } from './documentVerification.service.js';
 
 const buildVendorKycView = (profile) => ({

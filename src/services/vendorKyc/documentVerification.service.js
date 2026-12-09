@@ -147,6 +147,33 @@ export const verifyCin = async ({ vendorUserId, number, documentUrl }) => {
   return { document, alreadyVerified: false };
 };
 
+// Aadhaar is uploaded for manual admin review. There is intentionally no
+// DigiLocker/OTP call in this flow.
+export const verifyAadhaar = async ({ vendorUserId, number, documentUrl }) => {
+  const existing = await kycRepo.findKycDocument({ vendorUserId, type: 'AADHAR' });
+  if (existing?.documentNumber === number) {
+    const document = existing.documentUrl === documentUrl
+      ? existing
+      : await kycRepo.updateKycDocumentUrl({ vendorUserId, type: 'AADHAR', documentUrl });
+    return { document, alreadySaved: true, verificationMode: 'MANUAL_REVIEW' };
+  }
+
+  const document = await kycRepo.upsertKycDocument({
+    vendorUserId,
+    type: 'AADHAR',
+    documentNumber: number,
+    documentUrl,
+    thirdPartyVerified: false,
+    thirdPartyProvider: 'MANUAL_REVIEW',
+    thirdPartyVerifiedAt: null,
+    thirdPartyResponse: {
+      method: 'manual-review',
+      note: 'Aadhaar number and uploaded image require admin review.',
+    },
+  });
+  return { document, alreadySaved: false, verificationMode: 'MANUAL_REVIEW' };
+};
+
 // -----------------------------------------------------------------------------
 //   Aadhaar — DigiLocker-backed two-step flow
 //

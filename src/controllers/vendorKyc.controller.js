@@ -72,29 +72,17 @@ export const verifyCin = asyncHandler(async (req, res) => {
   });
 });
 
-export const initiateAadhaarVerification = asyncHandler(async (req, res) => {
-  const data = await kycService.initiateAadhaarVerification({
+export const verifyAadhaar = asyncHandler(async (req, res) => {
+  const data = await kycService.verifyAadhaar({
     vendorUserId: req.user.id,
     number: req.body.number,
     documentUrl: req.body.documentUrl,
   });
   return sendSuccess(res, {
     statusCode: 200,
-    message: data.alreadyVerified
-      ? 'Aadhaar is already verified.'
-      : 'DigiLocker verification initiated. Open the redirect URL to complete it.',
-    data,
-  });
-});
-
-export const completeAadhaarVerification = asyncHandler(async (req, res) => {
-  const data = await kycService.completeAadhaarVerification({
-    vendorUserId: req.user.id,
-    sessionId: req.body.sessionId,
-  });
-  return sendSuccess(res, {
-    statusCode: 200,
-    message: 'Aadhaar verified successfully.',
+    message: data.alreadySaved
+      ? 'Aadhaar document is already saved.'
+      : 'Aadhaar document saved. Admin will verify it during KYC review.',
     data,
   });
 });

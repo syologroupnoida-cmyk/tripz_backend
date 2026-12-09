@@ -81,7 +81,13 @@ export const findKycDocument = async ({ vendorUserId, type }) => {
 export const updateKycDocumentUrl = ({ vendorUserId, type, documentUrl }) =>
   prisma.vendorKycDocument.update({
     where: { vendorUserId_type: { vendorUserId, type } },
-    data: { documentUrl },
+    data: {
+      documentUrl,
+      isVerified: false,
+      verifiedAt: null,
+      verifiedByAdminId: null,
+      notes: null,
+    },
     select: DOC_SELECT,
   });
 
@@ -108,6 +114,10 @@ export const upsertKycDocument = async ({
     thirdPartyProvider: thirdPartyProvider ?? null,
     thirdPartyVerifiedAt: thirdPartyVerifiedAt ?? null,
     thirdPartyResponse: thirdPartyResponse ?? null,
+    isVerified: false,
+    verifiedAt: null,
+    verifiedByAdminId: null,
+    notes: null,
   };
   return prisma.vendorKycDocument.upsert({
     where: { vendorUserId_type: { vendorUserId, type } },

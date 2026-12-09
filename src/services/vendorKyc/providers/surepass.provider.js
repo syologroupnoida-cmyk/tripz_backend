@@ -253,6 +253,9 @@ export const initiateAadhaarVerification = async (number) => {
   // BYPASS: format valid → return fake client_id / URL so frontend flow continues
   console.log('[surepass:BYPASS] Aadhaar initiation bypassed for', number);
   const bypassClientId = `digilocker_BYPASS_${Date.now()}`;
+  const bypassRedirectUrl = new URL(env.SUREPASS_REDIRECT_URL);
+  bypassRedirectUrl.searchParams.set('bypassed', 'true');
+  bypassRedirectUrl.searchParams.set('client_id', bypassClientId);
   return {
     sent: true,
     reason: null,
@@ -260,7 +263,7 @@ export const initiateAadhaarVerification = async (number) => {
     providerToken: 'BYPASS_TOKEN',
     // Frontend opens this — points straight at your callback so the flow
     // completes instantly without a real DigiLocker session.
-    redirectUrl: `${env.SUREPASS_REDIRECT_URL}?bypassed=true&client_id=${bypassClientId}`,
+    redirectUrl: bypassRedirectUrl.toString(),
     expiresAt: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
     rawResponse: { bypassed: true, mode: 'MANUAL_BYPASS', aadhaarNumber: number },
   };
