@@ -12,6 +12,7 @@ const router = Router();
 router.post('/', validateRequest(createPackageBookingSchema), controller.createBooking);
 router.get('/', validateRequest(listMyPackageBookingsQuerySchema, 'query'), controller.listMyBookings);
 router.get('/:id', controller.getMyBooking);
+router.post('/:id/retry-payment', controller.retryMyBookingPayment);
 router.patch('/:id/cancel', validateRequest(cancelPackageBookingSchema), controller.cancelMyBooking);
 
 export default router;

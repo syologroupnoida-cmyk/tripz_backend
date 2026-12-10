@@ -26,6 +26,8 @@ router.get('/',
 // GET /api/v1/client/property-bookings/:id — my booking detail
 router.get('/:id', bookingController.getMyBookingDetail);
 
+router.post('/:id/retry-payment', bookingController.retryMyBookingPayment);
+
 // PATCH /api/v1/client/property-bookings/:id/cancel — cancel my booking
 router.patch('/:id/cancel',
   validateRequest(cancelBookingSchema),

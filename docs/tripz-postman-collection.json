@@ -1164,6 +1164,19 @@
           }
         },
         {
+          "name": "Retry package booking payment",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/client/package-bookings/{{packageBookingId}}/retry-payment",
+              "host": ["{{baseUrl}}"],
+              "path": ["client", "package-bookings", "{{packageBookingId}}", "retry-payment"]
+            },
+            "description": "Reopens Razorpay for a PENDING_PAYMENT booking. Returns the same pending Razorpay order when reusable; does not create another booking. Returns 409 when the booking is already paid, cancelled, or its payment window has expired."
+          }
+        },
+        {
           "name": "Cancel my package booking",
           "request": {
             "method": "PATCH",
@@ -1273,6 +1286,15 @@
             "header": [],
             "url": { "raw": "{{baseUrl}}/client/property-bookings/{{bookingId}}", "host": ["{{baseUrl}}"], "path": ["client", "property-bookings", "{{bookingId}}"] },
             "description": "Full booking detail including property + room info. Returns 403 if booking belongs to another user."
+          }
+        },
+        {
+          "name": "Retry property booking payment",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/client/property-bookings/{{bookingId}}/retry-payment", "host": ["{{baseUrl}}"], "path": ["client", "property-bookings", "{{bookingId}}", "retry-payment"] },
+            "description": "Reopens Razorpay for a PENDING_PAYMENT booking. Returns the same pending Razorpay order when reusable; does not create another booking. Returns 409 when the booking is already paid, cancelled, or its payment window has expired."
           }
         },
         {

@@ -30,6 +30,14 @@ export const getMyBooking = asyncHandler(async (req, res) => {
   return sendSuccess(res, { message: 'Package booking retrieved.', data });
 });
 
+export const retryMyBookingPayment = asyncHandler(async (req, res) => {
+  const result = await bookingService.retryPackageBookingPayment({
+    customerUserId: req.user.id,
+    bookingId: req.params.id,
+  });
+  return sendSuccess(res, { message: result.message, data: result.payment });
+});
+
 export const cancelMyBooking = asyncHandler(async (req, res) => {
   const result = await bookingService.cancelMyPackageBooking({
     customerUserId: req.user.id,

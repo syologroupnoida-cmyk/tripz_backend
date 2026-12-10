@@ -224,6 +224,32 @@ export const getMyBookingDetail = async ({ guestUserId, bookingId }) => {
   return booking;
 };
 
+export const retryBookingPayment = async ({ guestUserId, bookingId }) => {
+  const booking = await getMyBookingDetail({ guestUserId, bookingId });
+  if (booking.status !== 'PENDING_PAYMENT' || booking.paymentStatus !== 'PENDING') {
+    throw new ApiError(409, 'Only a pending property booking can be paid.', {
+      code: 'BOOKING_NOT_AWAITING_PAYMENT',
+      status: booking.status,
+      paymentStatus: booking.paymentStatus,
+    });
+  }
+  if (booking.paymentExpiresAt && booking.paymentExpiresAt <= new Date()) {
+    throw new ApiError(409, 'The payment window for this property booking has expired.', {
+      code: 'PAYMENT_WINDOW_EXPIRED',
+      paymentExpiresAt: booking.paymentExpiresAt,
+    });
+  }
+
+  const payment = await createPaymentOrder({
+    userId: guestUserId,
+    purpose: 'PROPERTY_BOOKING',
+    referenceId: booking.id,
+    amountInPaise: booking.totalAmountInPaise,
+    metadata: { propertyId: booking.propertyId },
+  });
+  return { payment, message: 'Payment checkout is ready.' };
+};
+
 // ---- GUEST: cancel own booking ----
 // Rules (MVP — free cancellation, no policy tiers yet):
 //   - Only CONFIRMED bookings can be cancelled by guest

@@ -98,6 +98,32 @@ export const getMyPackageBooking = async ({ customerUserId, bookingId }) => {
   return booking;
 };
 
+export const retryPackageBookingPayment = async ({ customerUserId, bookingId }) => {
+  const booking = await getMyPackageBooking({ customerUserId, bookingId });
+  if (booking.status !== 'PENDING_PAYMENT' || booking.paymentStatus !== 'PENDING') {
+    throw new ApiError(409, 'Only a pending package booking can be paid.', {
+      code: 'BOOKING_NOT_AWAITING_PAYMENT',
+      status: booking.status,
+      paymentStatus: booking.paymentStatus,
+    });
+  }
+  if (booking.paymentExpiresAt && booking.paymentExpiresAt <= new Date()) {
+    throw new ApiError(409, 'The payment window for this package booking has expired.', {
+      code: 'PAYMENT_WINDOW_EXPIRED',
+      paymentExpiresAt: booking.paymentExpiresAt,
+    });
+  }
+
+  const payment = await createPaymentOrder({
+    userId: customerUserId,
+    purpose: 'PACKAGE_BOOKING',
+    referenceId: booking.id,
+    amountInPaise: booking.totalAmountInPaise,
+    metadata: { packageId: booking.packageId, bookingNumber: booking.bookingNumber },
+  });
+  return { payment, message: 'Payment checkout is ready.' };
+};
+
 export const cancelMyPackageBooking = async ({ customerUserId, bookingId, reason }) => {
   const existing = await getMyPackageBooking({ customerUserId, bookingId });
   if (!['PENDING_PAYMENT', 'CONFIRMED'].includes(existing.status)) {
