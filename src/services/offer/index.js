@@ -345,3 +345,47 @@ export const claimPropertyOfferTx = async (tx, { couponCode, customerUserId, pro
   if (customerClaim.count !== 1) failCoupon('You have already used this coupon the maximum number of times.', 'CUSTOMER_USAGE_LIMIT');
   return { ...pricing, offer };
 };
+
+export const claimPackageOfferTx = async (tx, {
+  couponCode, customerUserId, pkg, subtotalAmountInPaise, numGuests, travelStartDate,
+}) => {
+  if (!couponCode) {
+    return {
+      subtotalAmountInPaise,
+      discountAmountInPaise: 0,
+      finalAmountInPaise: subtotalAmountInPaise,
+      offer: null,
+    };
+  }
+  const offer = await offerRepo.findOfferByCode(couponCode.toUpperCase(), tx);
+  const pricing = await evaluateOffer({
+    offer,
+    customerUserId,
+    productType: 'PACKAGE',
+    product: pkg,
+    subtotalAmountInPaise,
+    numGuests,
+    startDate: travelStartDate,
+    db: tx,
+  });
+  const offerClaim = await tx.offer.updateMany({
+    where: {
+      id: offer.id,
+      status: 'ACTIVE',
+      ...(offer.usageLimit !== null ? { redemptionCount: { lt: offer.usageLimit } } : {}),
+    },
+    data: { redemptionCount: { increment: 1 } },
+  });
+  if (offerClaim.count !== 1) failCoupon('Coupon usage limit has just been reached.', 'COUPON_USAGE_LIMIT');
+  await tx.offerCustomerUsage.upsert({
+    where: { offerId_customerUserId: { offerId: offer.id, customerUserId } },
+    create: { offerId: offer.id, customerUserId, usageCount: 0 },
+    update: {},
+  });
+  const customerClaim = await tx.offerCustomerUsage.updateMany({
+    where: { offerId: offer.id, customerUserId, usageCount: { lt: offer.perCustomerLimit } },
+    data: { usageCount: { increment: 1 } },
+  });
+  if (customerClaim.count !== 1) failCoupon('You have already used this coupon the maximum number of times.', 'CUSTOMER_USAGE_LIMIT');
+  return { ...pricing, offer };
+};

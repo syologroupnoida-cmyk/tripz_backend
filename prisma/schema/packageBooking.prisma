@@ -31,9 +31,11 @@ model PackageBooking {
   packageChargeInPaise  Int
   taxAmountInPaise      Int
   convenienceFeeInPaise Int
-  discountAmountInPaise Int    @default(0)
+  discountAmountInPaise Int     @default(0)
   totalAmountInPaise    Int
-  currency              String @default("INR")
+  currency              String  @default("INR")
+  appliedOfferId        String?
+  appliedCouponCode     String?
 
   status             BookingStatus @default(PENDING_PAYMENT)
   paymentStatus      PaymentStatus @default(PENDING)
@@ -45,11 +47,14 @@ model PackageBooking {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  customer User    @relation(fields: [customerUserId], references: [id], onDelete: Restrict)
-  package  Package @relation(fields: [packageId], references: [id], onDelete: Restrict)
+  customer        User             @relation(fields: [customerUserId], references: [id], onDelete: Restrict)
+  package         Package          @relation(fields: [packageId], references: [id], onDelete: Restrict)
+  appliedOffer    Offer?           @relation(fields: [appliedOfferId], references: [id], onDelete: SetNull)
+  offerRedemption OfferRedemption?
 
   @@index([customerUserId, createdAt])
   @@index([packageId, createdAt])
   @@index([status])
+  @@index([appliedOfferId])
   @@map("package_bookings")
 }

@@ -1101,7 +1101,7 @@
     },
     {
       "name": "Client - Package Bookings (Buy Now)",
-      "description": "Direct package purchase flow. CLIENT authentication is required. The server snapshots package/traveller/billing details, calculates package charge + 15% tax + Rs.200 convenience fee, and creates a Razorpay order. Booking starts as PENDING_PAYMENT and becomes CONFIRMED only after payment verification or a signed capture webhook.",
+      "description": "Direct package purchase flow. CLIENT authentication is required. An optional couponCode is accepted by the same booking endpoint. The server validates and atomically claims the coupon, discounts the package charge, calculates tax on the discounted charge, adds the convenience fee, and creates the Razorpay order for the final server-calculated amount. Booking starts as PENDING_PAYMENT and becomes CONFIRMED only after payment verification or a signed capture webhook.",
       "item": [
         {
           "name": "Buy package - create booking and payment order",
@@ -1124,14 +1124,14 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"packageId\": \"{{packageId}}\",\n  \"travellerFirstName\": \"Rahul\",\n  \"travellerLastName\": \"Sharma\",\n  \"travellerEmail\": \"rahul@example.com\",\n  \"travellerPhone\": \"9876543210\",\n  \"adults\": 2,\n  \"children\": 0,\n  \"rooms\": 1,\n  \"travelStartDate\": \"2026-12-20\",\n  \"travelEndDate\": \"2026-12-23\",\n  \"billingAddress\": \"12 MG Road\",\n  \"billingCity\": \"Kochi\",\n  \"billingState\": \"Kerala\",\n  \"billingCountry\": \"India\",\n  \"billingPinCode\": \"682001\",\n  \"specialRequests\": \"Honeymoon room decoration if available\"\n}"
+              "raw": "{\n  \"packageId\": \"{{packageId}}\",\n  \"travellerFirstName\": \"Rahul\",\n  \"travellerLastName\": \"Sharma\",\n  \"travellerEmail\": \"rahul@example.com\",\n  \"travellerPhone\": \"9876543210\",\n  \"adults\": 2,\n  \"children\": 0,\n  \"rooms\": 1,\n  \"travelStartDate\": \"2026-12-20\",\n  \"travelEndDate\": \"2026-12-23\",\n  \"billingAddress\": \"12 MG Road\",\n  \"billingCity\": \"Kochi\",\n  \"billingState\": \"Kerala\",\n  \"billingCountry\": \"India\",\n  \"billingPinCode\": \"682001\",\n  \"specialRequests\": \"Honeymoon room decoration if available\",\n  \"couponCode\": \"PACKAGE10\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/client/package-bookings",
               "host": ["{{baseUrl}}"],
               "path": ["client", "package-bookings"]
             },
-            "description": "Requires a CLIENT bearer token and an APPROVED package with a positive price. For SEASONAL packages, requested dates must stay inside package start/end dates. The backend ignores client-side prices and calculates all amounts. Auto-saves packageBookingId, paymentId, and razorpayOrderId. Complete Razorpay Checkout and use Payments - Razorpay / Verify payment to confirm the booking."
+            "description": "Requires a CLIENT bearer token and an APPROVED package with a positive price. couponCode is optional and uses this same endpoint; omit it when no coupon is selected. The backend validates applicability, dates, minimum amount/guests, targets, and usage limits, then stores the applied offer and discount. Invalid or expired coupons reject the booking with a coupon error. For SEASONAL packages, requested dates must stay inside package start/end dates. The backend ignores all client-side prices and sends the final calculated total to Razorpay. Auto-saves packageBookingId, paymentId, and razorpayOrderId."
           }
         },
         {

@@ -3,6 +3,7 @@ import prisma from '../../config/db.js';
 import { env } from '../../config/env.js';
 import { ApiError } from '../../utils/ApiError.js';
 import * as bookingRepo from '../../repositories/packageBooking.repository.js';
+import { claimPackageOfferTx } from '../offer/index.js';
 import { createOrder as createPaymentOrder, refundForReference } from '../payment/index.js';
 
 const makeBookingNumber = () => `PKG-${Date.now().toString(36).toUpperCase()}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
@@ -16,6 +17,7 @@ export const createPackageBooking = async ({ customerUserId, data }) => {
       destination: true,
       mainImageUrl: true,
       priceInPaise: true,
+      packageType: true,
       validityType: true,
       startDate: true,
       endDate: true,
@@ -32,39 +34,40 @@ export const createPackageBooking = async ({ customerUserId, data }) => {
   }
 
   const packageChargeInPaise = pkg.priceInPaise;
-  const taxAmountInPaise = Math.round(packageChargeInPaise * env.PACKAGE_TAX_PERCENT / 100);
-  const totalAmountInPaise = packageChargeInPaise
-    + taxAmountInPaise
-    + env.PACKAGE_CONVENIENCE_FEE_IN_PAISE;
   const paymentExpiresAt = new Date(Date.now() + env.PAYMENT_HOLD_MINUTES * 60_000);
 
   const booking = await bookingRepo.createPackageBooking({
-    bookingNumber: makeBookingNumber(),
+    couponCode: data.couponCode,
     customerUserId,
-    packageId: pkg.id,
-    travellerFirstName: data.travellerFirstName,
-    travellerLastName: data.travellerLastName,
-    travellerEmail: data.travellerEmail,
-    travellerPhone: data.travellerPhone,
-    adults: data.adults,
-    children: data.children,
-    rooms: data.rooms,
-    travelStartDate: data.travelStartDate,
-    travelEndDate: data.travelEndDate,
-    billingAddress: data.billingAddress,
-    billingCity: data.billingCity,
-    billingState: data.billingState,
-    billingCountry: data.billingCountry,
-    billingPinCode: data.billingPinCode,
-    specialRequests: data.specialRequests,
-    packageTitleSnapshot: pkg.title,
-    packageDestinationSnapshot: pkg.destination,
-    packageImageUrlSnapshot: pkg.mainImageUrl,
-    packageChargeInPaise,
-    taxAmountInPaise,
-    convenienceFeeInPaise: env.PACKAGE_CONVENIENCE_FEE_IN_PAISE,
-    totalAmountInPaise,
-    paymentExpiresAt,
+    pkg,
+    claimOfferTx: claimPackageOfferTx,
+    data: {
+      bookingNumber: makeBookingNumber(),
+      customerUserId,
+      packageId: pkg.id,
+      travellerFirstName: data.travellerFirstName,
+      travellerLastName: data.travellerLastName,
+      travellerEmail: data.travellerEmail,
+      travellerPhone: data.travellerPhone,
+      adults: data.adults,
+      children: data.children,
+      rooms: data.rooms,
+      travelStartDate: data.travelStartDate,
+      travelEndDate: data.travelEndDate,
+      billingAddress: data.billingAddress,
+      billingCity: data.billingCity,
+      billingState: data.billingState,
+      billingCountry: data.billingCountry,
+      billingPinCode: data.billingPinCode,
+      specialRequests: data.specialRequests,
+      packageTitleSnapshot: pkg.title,
+      packageDestinationSnapshot: pkg.destination,
+      packageImageUrlSnapshot: pkg.mainImageUrl,
+      packageChargeInPaise,
+      taxPercent: env.PACKAGE_TAX_PERCENT,
+      convenienceFeeInPaise: env.PACKAGE_CONVENIENCE_FEE_IN_PAISE,
+      paymentExpiresAt,
+    },
   });
 
   try {
@@ -72,7 +75,7 @@ export const createPackageBooking = async ({ customerUserId, data }) => {
       userId: customerUserId,
       purpose: 'PACKAGE_BOOKING',
       referenceId: booking.id,
-      amountInPaise: totalAmountInPaise,
+      amountInPaise: booking.totalAmountInPaise,
       metadata: { packageId: pkg.id, bookingNumber: booking.bookingNumber },
     });
     return { booking, payment, message: 'Package booking created. Complete payment to confirm it.' };

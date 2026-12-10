@@ -25,6 +25,10 @@ export const createPackageBookingSchema = z.object({
   billingCountry: z.string().trim().min(2).max(100).default('India'),
   billingPinCode: z.string().trim().regex(/^[A-Za-z0-9 -]{3,12}$/, 'Invalid PIN/postal code'),
   specialRequests: z.string().trim().max(2000).optional(),
+  couponCode: z.string().trim().min(3).max(50)
+    .regex(/^[A-Za-z0-9_-]+$/, 'Coupon code can contain only letters, numbers, hyphens, and underscores')
+    .transform((value) => value.toUpperCase())
+    .optional(),
 }).strict()
   .refine((data) => data.travelEndDate > data.travelStartDate, {
     message: 'travelEndDate must be after travelStartDate',

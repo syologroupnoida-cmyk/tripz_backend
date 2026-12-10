@@ -40,6 +40,7 @@ model Offer {
   redemptions      OfferRedemption[]
   customerUsages   OfferCustomerUsage[]
   propertyBookings PropertyBooking[]
+  packageBookings  PackageBooking[]
 
   @@index([status, validFrom, validTo])
   @@index([applicableTo])
@@ -88,7 +89,8 @@ model OfferRedemption {
   id                    String                @id @default(uuid())
   offerId               String
   customerUserId        String
-  propertyBookingId     String                @unique
+  propertyBookingId     String?               @unique
+  packageBookingId      String?               @unique
   originalAmountInPaise Int
   discountAmountInPaise Int
   finalAmountInPaise    Int
@@ -96,8 +98,9 @@ model OfferRedemption {
   redeemedAt            DateTime              @default(now())
   cancelledAt           DateTime?
 
-  offer           Offer           @relation(fields: [offerId], references: [id], onDelete: Restrict)
-  propertyBooking PropertyBooking @relation(fields: [propertyBookingId], references: [id], onDelete: Restrict)
+  offer           Offer            @relation(fields: [offerId], references: [id], onDelete: Restrict)
+  propertyBooking PropertyBooking? @relation(fields: [propertyBookingId], references: [id], onDelete: Restrict)
+  packageBooking  PackageBooking?  @relation(fields: [packageBookingId], references: [id], onDelete: Restrict)
 
   @@index([offerId, status])
   @@index([customerUserId, status])

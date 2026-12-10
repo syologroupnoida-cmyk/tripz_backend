@@ -11,6 +11,15 @@ const detailInclude = {
       vendorUserId: true,
     },
   },
+  appliedOffer: {
+    select: { id: true, name: true, couponCode: true, discountType: true, discountValue: true },
+  },
+  offerRedemption: {
+    select: {
+      id: true, status: true, originalAmountInPaise: true,
+      discountAmountInPaise: true, finalAmountInPaise: true, redeemedAt: true,
+    },
+  },
 };
 
 const managementInclude = {
@@ -30,10 +39,45 @@ const searchWhere = (search) => search ? {
   ],
 } : {};
 
-export const createPackageBooking = (data) => prisma.packageBooking.create({
-  data,
-  include: detailInclude,
-});
+export const createPackageBooking = ({ data, couponCode, customerUserId, pkg, claimOfferTx }) => (
+  prisma.$transaction(async (tx) => {
+    const pricing = await claimOfferTx(tx, {
+      couponCode,
+      customerUserId,
+      pkg,
+      subtotalAmountInPaise: pkg.priceInPaise,
+      numGuests: data.adults + data.children,
+      travelStartDate: data.travelStartDate,
+    });
+    const taxableAmountInPaise = pricing.finalAmountInPaise;
+    const taxAmountInPaise = Math.round(taxableAmountInPaise * data.taxPercent / 100);
+    const totalAmountInPaise = taxableAmountInPaise + taxAmountInPaise + data.convenienceFeeInPaise;
+    const { taxPercent, ...bookingData } = data;
+
+    return tx.packageBooking.create({
+      data: {
+        ...bookingData,
+        taxAmountInPaise,
+        discountAmountInPaise: pricing.discountAmountInPaise,
+        totalAmountInPaise,
+        appliedOfferId: pricing.offer?.id ?? null,
+        appliedCouponCode: pricing.offer?.couponCode ?? null,
+        ...(pricing.offer ? {
+          offerRedemption: {
+            create: {
+              offerId: pricing.offer.id,
+              customerUserId,
+              originalAmountInPaise: pkg.priceInPaise,
+              discountAmountInPaise: pricing.discountAmountInPaise,
+              finalAmountInPaise: pricing.finalAmountInPaise,
+            },
+          },
+        } : {}),
+      },
+      include: detailInclude,
+    });
+  })
+);
 
 export const getPackageBookingById = (id) => prisma.packageBooking.findUnique({
   where: { id },
